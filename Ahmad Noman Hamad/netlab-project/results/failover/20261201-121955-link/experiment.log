@@ -1,0 +1,45 @@
+
+== Phase 1 - normal operation (before failure) ==
+[ INFO ] before snapshot: r2 -> 172.16.1.0/24 via 10.1.0.10 dev eth2
+[ INFO ] before traceroute pc1->pc2: 172.16.0.2 10.1.0.10 172.16.1.5 
+[ INFO ] Capturing OSPF+ICMP on: r1 eth1 r1 eth2 r2 eth1
+[ INFO ] event: probe_start
+
+== Phase 2 - failing the R2-R3 link (link) ==
+[ INFO ] event: link_down
+[ INFO ] event: route_alternate_seen_by_script
+[ INFO ] during snapshot: r2 -> 172.16.1.0/24 via 10.1.0.1 dev eth1
+[ INFO ] during traceroute pc1->pc2: 172.16.0.2 10.1.0.1 10.1.0.6 172.16.1.5 
+
+== Phase 3 - restoring the link ==
+[ INFO ] event: link_up
+[ INFO ] event: recovery_seen_by_script
+[ INFO ] after snapshot: r2 -> 172.16.1.0/24 via 10.1.0.10 dev eth2
+[ INFO ] after traceroute pc1->pc2: 172.16.0.2 10.1.0.10 172.16.1.5 
+[ INFO ] Waiting for the probe to finish ...
+[ INFO ] event: probe_end
+
+== Analysis ==
+# Failover Experiment - Measured Results
+
+All values below are computed from timestamps recorded during the run.
+
+| Metric | Value | Precision |
+|---|---|---|
+| Probes sent / lost | 2500 / 2 (0.08%) | exact count |
+| Phase 'before': sent / lost / avg RTT | 397 / 0 / 0.197 ms | exact / exact / measured |
+| Phase 'during': sent / lost / avg RTT | 682 / 2 / 0.267 ms | exact / exact / measured |
+| Phase 'after': sent / lost / avg RTT | 1421 / 0 / 0.198 ms | exact / exact / measured |
+| Outage #1 (t+8.063 s) | 2 lost probes, ~37.1 ms | +/- 20 ms (probe interval) |
+| Normal next-hop (r2 -> PC2 LAN) | via 10.1.0.10 dev eth2 | observed |
+| Failover next-hop (r2 -> PC2 LAN) | via 10.1.0.1 dev eth1 | observed |
+| OSPF neighbour loss detected after link down | 70.7 ms | upper bound, +/- ~56 ms polling (estimate) |
+| Route switched to alternate path (convergence) | 152.4 ms | upper bound, +/- ~56 ms polling (estimate) |
+| OSPF adjacency FULL again after link up | 1087.4 ms | upper bound, +/- ~56 ms polling (estimate) |
+| Route restored to direct path after link up | 1158.7 ms | upper bound, +/- ~56 ms polling (estimate) |
+| Kernel FIB: PC2 LAN via alternate path (ip monitor) | 72.4 ms | event-driven, ~1-10 ms (docker exec stream latency) |
+| Kernel FIB: PC2 LAN back on direct link (ip monitor) | 1084.3 ms | event-driven, ~1-10 ms (docker exec stream latency) |
+[  OK  ] Experiment complete - results in results/failover/20261201-121955-link
+-rw-rw-r-- 1 shiva shiva 186232 Dec  1 12:20 /home/shiva/Ahmad-Netlab-Project/captures/failover-20261201-121955-link-r1-eth1.pcap
+-rw-rw-r-- 1 shiva shiva 185920 Dec  1 12:20 /home/shiva/Ahmad-Netlab-Project/captures/failover-20261201-121955-link-r1-eth2.pcap
+-rw-rw-r-- 1 shiva shiva 186232 Dec  1 12:20 /home/shiva/Ahmad-Netlab-Project/captures/failover-20261201-121955-link-r2-eth1.pcap

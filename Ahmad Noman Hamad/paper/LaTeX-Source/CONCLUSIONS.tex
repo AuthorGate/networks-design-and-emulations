@@ -1,0 +1,21 @@
+\section{Conclusions}
+\label{sec:7}
+This paper presented \myShiva{}, a framework that turns a single declarative
+netlab topology into a running, validated, redundant \myOSPF{} network on
+containerlab and \myFRR{}, injects controlled failures, measures their
+effect with stated precision and visualises the verified live state in an
+authenticated web dashboard. Regarding RQ1, the complete laboratory was
+generated and validated from one \myIaC{} file (18/18 project checks, 5/5
+native netlab tests). Regarding RQ2, over \nRuns{} recorded runs a physical
+failure of the R2--R3 link interrupted traffic for a median of 20\,ms,
+whereas a silent failure of the same link interrupted it for a median of
+3502.8\,ms (3280.1--3899.5\,ms), inside the 3--4\,s window predicted by the
+1\,s Hello and 4\,s Dead intervals; failure detection, not route
+computation, dominated the outage. Regarding RQ3, live cuts through the
+dashboard were confirmed by router \myFIB{}s, \texttt{traceroute} and
+\myOSPF{} state and agreed with the recorded runs. The work is an
+engineering and educational integration of existing technologies rather
+than a new routing technique; its value is that the experiments can be
+repeated, inspected and explained by other students and engineers. Future
+work will quantify \myBFD{}, timer variation and larger topologies with
+larger samples.

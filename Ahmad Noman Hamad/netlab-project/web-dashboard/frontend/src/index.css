@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #070b14;
+  --color-panel: #0d1424;
+  --color-panel2: #111a2e;
+  --color-line: #1e2a44;
+  --color-cyan: #22d3ee;
+  --color-ok: #22c55e;
+  --color-bad: #ef4444;
+  --color-warn: #f59e0b;
+  --color-muted: #64748b;
+  --font-sans: "Segoe UI", "Inter", "Noto Sans Arabic", "Tahoma", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+}
+
+html, body, #root { height: 100%; }
+body { color: #dbe4f3; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+[dir="rtl"] body, [dir="rtl"] { font-family: "Segoe UI", "Noto Sans Arabic", "Tahoma", system-ui, sans-serif; }
+
+.grid-bg {
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(34, 211, 238, 0.08), transparent 40%),
+    radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.06), transparent 40%);
+}
+.panel { background: linear-gradient(180deg, rgba(17, 26, 46, 0.92), rgba(13, 20, 36, 0.92));
+  border: 1px solid #1e2a44; border-radius: 14px; }
+.identity-name { color: #ff1f3d; font-weight: 800; text-shadow: 0 0 12px rgba(255, 31, 61, 0.35); }
+.scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: #1e2a44; border-radius: 6px; }
+.mono { font-family: var(--font-mono); }
+
+/* React Flow dark tweaks */
+.react-flow__controls button { background: #111a2e; border-bottom: 1px solid #1e2a44; fill: #cbd5e1; color: #cbd5e1; }
+.react-flow__controls button:hover { background: #1a2742; }
+.react-flow__attribution { display: none; }
+.react-flow__handle { opacity: 0; pointer-events: none; }
+@keyframes pulse-ring { 0% { transform: scale(0.9); opacity: .7 } 100% { transform: scale(1.6); opacity: 0 } }
+.pulse-ring { animation: pulse-ring 1.6s ease-out infinite; }
+@keyframes dash { to { stroke-dashoffset: -24; } }
+.flow-dash { animation: dash 0.9s linear infinite; }

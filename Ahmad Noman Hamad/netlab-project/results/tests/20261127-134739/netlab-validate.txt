@@ -1,0 +1,1 @@
+[ospf_adj_r1]    R1 OSPF adjacency with R2 [ node(s): r1 ]

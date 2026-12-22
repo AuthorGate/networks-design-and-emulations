@@ -1,0 +1,10 @@
+# Sh!Va Interactive Network Dashboard backend (isolated venv: web-dashboard/backend/.venv)
+# The project's own .venv (netlab 26.10, ansible, ...) is NOT touched.
+fastapi==0.165.0
+starlette==1.10.0
+pydantic==2.14.4
+uvicorn==0.54.0
+websockets==17.4
+# tests only
+pytest==9.2.0
+httpx==0.29.0

@@ -1,0 +1,27 @@
+graph arch { bgcolor="#0d1117" fontcolor="#e6edf3" fontname="DejaVu Sans" pad=0.4 labelloc=t fontsize=20  label="Containerlab Architecture" 
+compound=true; node [fontname="DejaVu Sans" fontcolor="#e6edf3" style="filled,rounded" shape=box penwidth=2 fillcolor="#161b22" color="#58a6ff"];
+edge [color="#8b949e" penwidth=2 fontcolor="#e6edf3" fontname="DejaVu Sans" fontsize=10 dir=none];
+subgraph cluster_host { label="Ubuntu 26.04 VM (VMware) - Linux kernel network namespaces" color="#30363d" fontcolor="#e6edf3" style=rounded;
+  docker [label="Docker Engine" fillcolor="#1f6feb"];
+  clab [label="containerlab (setuid, clab_admins)"];
+  mgmt [label="netlab_mgmt bridge\n192.168.121.0/24" shape=cylinder fillcolor="#30363d"];
+  subgraph cluster_c { label="Lab containers (one netns each)" color="#30363d" fontcolor="#e6edf3";
+    c_r1 [label="clab-shiva-r1\nquay.io/frrouting/frr:10.7.1" fillcolor="#1f6feb"];
+    c_r2 [label="clab-shiva-r2\nquay.io/frrouting/frr:10.7.1" fillcolor="#1f6feb"];
+    c_r3 [label="clab-shiva-r3\nquay.io/frrouting/frr:10.7.1" fillcolor="#1f6feb"];
+    c_pc1 [label="clab-shiva-pc1\npython:3.13-alpine" fillcolor="#238636"];
+    c_pc2 [label="clab-shiva-pc2\npython:3.13-alpine" fillcolor="#238636"];
+  }
+}
+c_pc1 -- c_r2 [label="veth eth1<->eth3" color="#f0b429"];
+c_pc2 -- c_r3 [label="veth eth1<->eth3" color="#f0b429"];
+c_r1 -- c_r2 [label="veth eth1<->eth1" color="#f0b429"];
+c_r1 -- c_r3 [label="veth eth2<->eth1" color="#f0b429"];
+c_r2 -- c_r3 [label="veth eth2<->eth2" color="#f0b429"];
+c_r1 -- mgmt [style=dotted label="eth0"];
+c_r2 -- mgmt [style=dotted label="eth0"];
+c_r3 -- mgmt [style=dotted label="eth0"];
+c_pc1 -- mgmt [style=dotted label="eth0"];
+c_pc2 -- mgmt [style=dotted label="eth0"];
+clab -- docker [dir=forward label="creates containers"]; ssh [label="Windows 11\nSSH client" fillcolor="#30363d"]; ssh -- clab [style=dashed label="SSH (ens33)"];
+}

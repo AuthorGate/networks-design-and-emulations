@@ -1,0 +1,15 @@
+PING 172.16.0.4 (172.16.0.4): 56 data bytes
+64 bytes from 172.16.0.4: seq=0 ttl=62 time=0.109 ms
+64 bytes from 172.16.0.4: seq=1 ttl=62 time=0.144 ms
+64 bytes from 172.16.0.4: seq=2 ttl=62 time=0.115 ms
+64 bytes from 172.16.0.4: seq=3 ttl=62 time=0.104 ms
+64 bytes from 172.16.0.4: seq=4 ttl=62 time=0.109 ms
+64 bytes from 172.16.0.4: seq=5 ttl=62 time=0.172 ms
+64 bytes from 172.16.0.4: seq=6 ttl=62 time=0.183 ms
+64 bytes from 172.16.0.4: seq=7 ttl=62 time=0.105 ms
+64 bytes from 172.16.0.4: seq=8 ttl=62 time=0.174 ms
+64 bytes from 172.16.0.4: seq=9 ttl=62 time=0.098 ms
+
+--- 172.16.0.4 ping statistics ---
+10 packets transmitted, 10 packets received, 0% packet loss
+round-trip min/avg/max = 0.098/0.131/0.183 ms

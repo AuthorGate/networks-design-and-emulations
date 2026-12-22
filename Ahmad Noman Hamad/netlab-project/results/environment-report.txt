@@ -1,0 +1,164 @@
+Sh!Va Network Automation Lab - Environment Report
+Generated: 2026-11-27T12:44:05+00:00
+
+=== OS ===
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+
+=== Kernel ===
+Linux shiva 7.0.0-34-generic #34-Ubuntu SMP PREEMPT_DYNAMIC Wed Sep  2 14:29:37 UTC 2026 x86_64 GNU/Linux
+
+=== CPU ===
+Architecture:                            x86_64
+CPU(s):                                  2
+Model name:                              12th Gen Intel(R) Core(TM) i5-12450H
+Hypervisor vendor:                       VMware
+Virtualization type:                     full
+
+=== Memory ===
+               total        used        free      shared  buff/cache   available
+Mem:           7.2Gi       1.0Gi       3.8Gi       6.3Mi       2.8Gi       6.2Gi
+Swap:             0B          0B          0B
+
+=== Disk ===
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv   19G  4.4G   14G  26% /
+
+=== Internet (ping 8.8.8.8) ===
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=128 time=7.04 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=128 time=6.56 ms
+
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 6.563/6.799/7.035/0.236 ms
+
+=== DNS ===
+140.82.121.3    github.com
+2a04:4e42:400::223 pypi.org
+2a04:4e42:200::223 pypi.org
+2a04:4e42:600::223 pypi.org
+2a04:4e42::223  pypi.org
+2600:1f18:d77:9000:13d6:1263:97c5:b1d9 quay.io
+2600:1f18:d77:9001:5a1e:c527:c940:ec55 quay.io
+2600:1f18:d77:9002:162e:9b8e:ef0f:c3aa quay.io
+2600:1f18:d77:9001:9b2d:3c4f:b1f4:3282 quay.io
+2600:1f18:d77:9002:5ec7:49ee:a034:f188 quay.io
+2600:1f18:d77:9002:1b91:ebd5:b3f4:3c6b quay.io
+2600:1f18:d77:9002:9a6:4f03:620b:e594 quay.io
+2600:1f18:d77:9001:90e:97a9:de5b:8567 quay.io
+
+=== Docker CLI ===
+Docker version 29.1.3, build 29.1.3-0ubuntu4.1
+
+=== Docker service ===
+active
+
+=== Docker socket permissions ===
+srw-rw---- 1 root docker 0 Nov 27 11:22 /var/run/docker.sock
+
+=== Docker API access as user ===
+permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
+
+=== User groups ===
+uid=1000(shiva) gid=1000(shiva) groups=1000(shiva),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),101(lxd),983(clab_admins)
+
+=== sudo non-interactive ===
+sudo: interactive authentication is required
+
+=== Containerlab ===
+-rwsr-xr-x 1 root root 43597986 Aug 21 12:02 /usr/bin/containerlab
+    version: 0.79.0
+     commit: 5ae50094a
+       date: 2026-08-21T12:00:52Z
+
+=== Containerlab labs (inspect --all) ===
+          
+   ERROR  
+          
+  Failed to init the container runtime: permission denied while trying to connect to the Docker daemon socket at      
+  unix:///var/run/docker.sock: Get "http://%2Fvar%2Frun%2Fdocker.sock/v1.51/version": dial unix /var/run/docker.sock: 
+  connect: permission denied.                                                                                         
+
+
+=== System Python ===
+Python 3.14.4
+
+=== System pip ===
+/usr/bin/python3: No module named pip
+
+=== Project venv Python/pip ===
+Python 3.14.4
+pip 25.1.1 from /home/shiva/Ahmad-Netlab-Project/.venv/lib/python3.14/site-packages/pip (python 3.14)
+
+=== netlab ===
+netlab version 26.10
+  executable location: /home/shiva/Ahmad-Netlab-Project/.venv/bin/netlab
+  package location: ['/home/shiva/Ahmad-Netlab-Project/.venv/lib/python3.14/site-packages/netsim']
+  no user defaults
+
+Required packages:
+  python-box: 7.4.1
+  Jinja2: 3.1.6
+  PyYAML: 6.0.4
+  netaddr: 1.3.0
+  requests: 2.34.2
+  filelock: 4.3.1
+  rich: 15.0.0
+
+Optional packages:
+  ruamel.yaml: not installed
+
+Ansible components:
+  ansible: not installed
+  ansible-core: 2.22.0
+  ansible-pylibssh: not installed
+
+=== Ansible ===
+ansible [core 2.22.0]
+  config file = None
+  configured module search path = ['/home/shiva/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+  ansible python module location = /home/shiva/Ahmad-Netlab-Project/.venv/lib/python3.14/site-packages/ansible
+  ansible collection location = /home/shiva/.ansible/collections:/usr/share/ansible/collections
+  executable location = .venv/bin/ansible
+  python version = 3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0] (/home/shiva/Ahmad-Netlab-Project/.venv/bin/python)
+  jinja version = 3.1.6
+  pyyaml version = 6.0.4 (with libyaml v0.2.6)
+
+=== Git ===
+git version 2.53.0
+
+=== tcpdump ===
+tcpdump version 4.99.6
+libpcap version 1.10.6 (64-bit time_t, with TPACKET_V3)
+OpenSSL 3.5.5 27 Jan 2026
+64-bit build, 64-bit time_t
+
+=== graphviz dot ===
+not installed (system)
+
+=== zip ===
+not installed
+
+=== Network interfaces ===
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens33            UP             192.168.244.129/24 metric 100 fe80::20c:29ff:fecd:4da2/64 
+docker0          DOWN           172.17.0.1/16 
+
+=== Routes ===
+default via 192.168.244.2 dev ens33 proto dhcp src 192.168.244.129 metric 100 
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown 
+192.168.244.0/24 dev ens33 proto kernel scope link src 192.168.244.129 metric 100 
+192.168.244.2 dev ens33 proto dhcp scope link src 192.168.244.129 metric 100 
+

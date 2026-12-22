@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'">
+<title>SH!VA Network Automation Lab - Interactive Presentation</title>
+<!--
+  SH!VA Network Automation Lab - interactive academic presentation
+  Ahmad Noman Hamad - Network and Information Security - An-Najah National University
+  Supervisor: Dr. Jehad Hamamreh
+  Self-contained: no internet, no CDN, no external fonts, no frameworks.
+  Opened directly (file://) it always runs in OFFLINE SIMULATION.
+  Opened through START SHIVA (http://127.0.0.1:47811/) it can also use the LIVE LAB through the
+  launcher's local bridge, which holds the dashboard token outside the page.
+-->
+<style>
+:root{
+  --bg:#05080f; --bg2:#0a1020; --text:#e8eef8; --muted:#8d99b0; --faint:#56627a;
+  --line:rgba(148,163,184,.14); --panel:rgba(255,255,255,.035); --panel2:rgba(255,255,255,.06);
+  --cyan:#22d3ee; --cyan2:#67e8f9; --purple:#a78bfa; --purple2:#c4b5fd;
+  --red:#fb7185; --amber:#fbbf24; --green:#34d399;
+  --font:"Segoe UI Variable Display","Segoe UI","Inter",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Code","Consolas","SF Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1200px 700px at 85% -10%,rgba(167,139,250,.10),transparent 60%),radial-gradient(1000px 650px at -10% 110%,rgba(34,211,238,.08),transparent 60%),var(--bg)}
+button{font-family:inherit;color:inherit}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;transition:opacity 1.2s}
+#deck{position:fixed;inset:0;z-index:1}
+.slide{position:absolute;inset:0;padding:clamp(58px,9vh,110px) clamp(28px,6.5vw,130px) clamp(70px,11vh,120px);display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(26px);transition:opacity .75s cubic-bezier(.2,.7,.2,1),transform .75s cubic-bezier(.2,.7,.2,1),visibility 0s linear .75s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .75s cubic-bezier(.2,.7,.2,1),transform .75s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.slide.before{transform:translateY(-26px)}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0) * 110ms + 150ms)}
+.slide.active .rv{opacity:1;transform:none}
+.eyebrow{font-size:clamp(12px,1.05vw,16px);letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);font-weight:600;display:flex;align-items:center;gap:12px}
+.eyebrow .num{color:var(--faint)}
+h2.title{font-size:clamp(30px,3.6vw,60px);line-height:1.08;font-weight:650;letter-spacing:-.02em;margin-top:clamp(8px,1.4vh,16px);max-width:22em}
+.grad{background:linear-gradient(92deg,var(--cyan2),var(--purple2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,1.55vw,27px);line-height:1.45;color:#c4cede;max-width:40em;font-weight:400}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono)}
+.foot{font-size:clamp(11px,.85vw,14px);color:var(--faint);line-height:1.5}
+
+/* ---------- chrome ---------- */
+#brand{position:fixed;top:clamp(14px,2.4vh,26px);left:clamp(20px,2.4vw,40px);z-index:5;font-weight:800;letter-spacing:.06em;font-size:clamp(14px,1.1vw,18px);color:#cfd8e6;opacity:.85;transition:opacity .6s}
+#brand b{color:var(--cyan)}
+body.s0 #brand{opacity:0}
+#mode{position:fixed;top:clamp(12px,2.2vh,24px);right:clamp(20px,2.4vw,40px);z-index:5;display:none;align-items:center;gap:9px;font-size:clamp(11px,.9vw,14px);font-weight:700;letter-spacing:.14em;padding:8px 14px 8px 12px;border-radius:999px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08);color:var(--amber)}
+#mode i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+#mode.live{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08);color:var(--green)}
+#mode.live i{animation:blink 1.4s infinite}
+body.s5 #mode{display:flex}
+@keyframes blink{50%{opacity:.25}}
+#progress{position:fixed;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--purple));z-index:6;transition:width .7s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 12px rgba(34,211,238,.6)}
+#nav{position:fixed;right:clamp(16px,2vw,34px);bottom:clamp(12px,2.2vh,26px);z-index:6;display:flex;align-items:center;gap:12px;font-size:clamp(12px,.9vw,14px);color:var(--muted)}
+#nav .count{font-variant-numeric:tabular-nums;letter-spacing:.08em}
+#nav .count b{color:var(--text)}
+.nbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.03);display:grid;place-items:center;cursor:pointer;transition:.25s}
+.nbtn:hover{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.08)}
+.nbtn:disabled{opacity:.3;cursor:default}
+.nbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dots{display:flex;gap:6px;margin-right:6px}
+#dots span{width:6px;height:6px;border-radius:3px;background:rgba(148,163,184,.28);transition:.4s;cursor:pointer}
+#dots span.on{width:20px;background:var(--cyan)}
+#hint{position:fixed;left:clamp(20px,2.4vw,40px);bottom:clamp(16px,2.6vh,30px);z-index:6;font-size:12px;color:var(--faint);letter-spacing:.04em;transition:opacity 1s}
+kbd{font-family:var(--mono);font-size:11px;padding:1px 6px;border:1px solid var(--line);border-radius:4px;color:var(--muted)}
+
+/* ---------- notes ---------- */
+#notes{position:fixed;left:50%;bottom:64px;transform:translate(-50%,20px);width:min(980px,92vw);max-height:38vh;overflow:auto;z-index:8;background:rgba(8,12,24,.96);border:1px solid rgba(167,139,250,.35);border-radius:14px;padding:16px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:.35s}
+#notes.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#notes .nh{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--purple2);letter-spacing:.06em;margin-bottom:8px;direction:ltr}
+#notes .nb{direction:rtl;text-align:right;font-size:clamp(16px,1.25vw,20px);line-height:1.85;color:#e2e8f3;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+#help{position:fixed;inset:0;z-index:9;background:rgba(3,6,12,.78);backdrop-filter:blur(6px);display:none;place-items:center}
+#help.show{display:grid}
+#help .box{background:#0b1222;border:1px solid var(--line);border-radius:16px;padding:28px 34px;min-width:min(560px,90vw);font-size:15px;line-height:2}
+#help h3{font-size:18px;margin-bottom:8px}
+#help td:first-child{padding-right:26px;white-space:nowrap}
+#toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-80px);z-index:10;background:#111a2e;border:1px solid var(--line);padding:10px 18px;border-radius:10px;font-size:14px;transition:.4s;max-width:80vw}
+#toast.show{transform:translate(-50%,0)}
+
+/* ---------- 1 intro ---------- */
+#s1{justify-content:center}
+.hero{font-size:clamp(78px,12.5vw,210px);font-weight:850;letter-spacing:-.04em;line-height:.9;display:flex;align-items:baseline}
+.hero span{display:inline-block;opacity:0;transform:translateY(40px) scale(.96);filter:blur(10px);transition:all 1s cubic-bezier(.2,.7,.2,1)}
+.slide.active .hero span{opacity:1;transform:none;filter:none}
+.hero .bang{background:linear-gradient(180deg,var(--cyan2),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;position:relative}
+.hero .bang::after{content:"";position:absolute;left:50%;bottom:6%;width:60%;height:12%;transform:translateX(-50%);background:var(--cyan);filter:blur(26px);opacity:.75}
+.subhero{font-size:clamp(24px,2.7vw,46px);font-weight:300;letter-spacing:.01em;margin-top:clamp(6px,1.5vh,18px);color:#dbe4f2}
+.oneliner{margin-top:clamp(14px,2.8vh,30px);max-width:30em}
+.idline{margin-top:clamp(26px,5vh,58px);display:grid;grid-template-columns:repeat(3,auto);gap:clamp(10px,2vh,20px) clamp(28px,4vw,70px);justify-content:start}
+.idline div{border-left:2px solid rgba(34,211,238,.45);padding-left:14px}
+.idline small{display:block;font-size:clamp(10px,.8vw,13px);letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
+.idline span{font-size:clamp(14px,1.2vw,20px);color:#e5ecf6;font-weight:500}
+.drawline{height:2px;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple),transparent);margin-top:clamp(18px,3vh,30px);transition:width 1.6s cubic-bezier(.2,.7,.2,1) .6s}
+.slide.active .drawline{width:min(640px,60vw)}
+
+.intro-topo{position:absolute;left:57vw;right:3vw;top:16vh;bottom:16vh;pointer-events:none}
+.intro-topo svg{width:100%;height:100%}
+@media (max-width:1100px){.intro-topo{opacity:.35}}
+/* ---------- generic layout helpers ---------- */
+.fill{flex:1;min-height:0;display:flex}
+.svgwrap{position:relative;flex:1;min-height:0}
+.svgwrap svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- 2 problem ---------- */
+.prob-grid{display:grid;grid-template-columns:1fr;grid-template-rows:1fr auto;gap:clamp(10px,2vh,24px);flex:1;min-height:0;margin-top:clamp(10px,2vh,24px)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.6vw,28px)}
+.chip{padding:clamp(12px,1.8vh,20px) clamp(14px,1.4vw,22px);border-top:1px solid var(--line);font-size:clamp(14px,1.2vw,20px);line-height:1.45;color:#cdd6e4}
+.chip b{display:block;font-size:clamp(12px,.9vw,14px);letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);margin-bottom:6px;font-weight:650}
+.chip.key b{color:var(--purple2)}
+.chip.key{color:#fff}
+
+/* ---------- 3 solution ---------- */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2vw,34px);margin:auto 0;padding:clamp(16px,3vh,36px) 0;position:relative}
+.flow .track{position:absolute;left:12.5%;right:12.5%;top:calc(clamp(16px,3vh,36px) + clamp(36px,4.2vw,58px));height:2px;background:var(--line)}
+.flow .track i{position:absolute;left:0;top:0;height:2px;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));box-shadow:0 0 12px var(--cyan);transition:width .9s cubic-bezier(.4,.1,.2,1)}
+.step{text-align:center;position:relative;z-index:1}
+.step .orb{width:clamp(72px,8.4vw,116px);height:clamp(72px,8.4vw,116px);border-radius:50%;margin:0 auto;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#18233c,#0a1020);border:1px solid var(--line);transition:.6s;position:relative}
+.step .orb svg{width:42%;height:42%;stroke:#7f8ba3;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:.6s}
+.step.on .orb{border-color:rgba(34,211,238,.7);box-shadow:0 0 0 6px rgba(34,211,238,.07),0 0 40px rgba(34,211,238,.35)}
+.step.on .orb svg{stroke:var(--cyan2)}
+.step.done .orb{border-color:rgba(167,139,250,.55)}
+.step.done .orb svg{stroke:var(--purple2)}
+.step h3{font-size:clamp(20px,2vw,34px);font-weight:650;margin-top:clamp(12px,2vh,22px)}
+.step p{font-size:clamp(13px,1.1vw,18px);color:var(--muted);line-height:1.45;margin-top:6px;max-width:15em;margin-left:auto;margin-right:auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,2vw,30px);margin-top:0;padding-top:clamp(18px,3vh,30px)}
+.stat{border-top:1px solid var(--line);padding-top:clamp(10px,1.6vh,16px)}
+.stat b{font-size:clamp(26px,2.9vw,50px);font-weight:700;letter-spacing:-.02em;display:block}
+.stat span{font-size:clamp(12px,1vw,16px);color:var(--muted)}
+
+/* ---------- 4 topology ---------- */
+.topo-grid{display:grid;grid-template-columns:1fr clamp(230px,22vw,360px);gap:clamp(16px,2.4vw,40px);flex:1;min-height:0;margin-top:clamp(8px,1.6vh,18px)}
+.legend{display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.6vh,26px)}
+.lg{cursor:pointer;padding:clamp(10px,1.6vh,16px) 0 0;border-top:1px solid var(--line);transition:.3s}
+.lg .ln{display:flex;align-items:center;gap:10px;font-weight:650;font-size:clamp(15px,1.3vw,21px)}
+.lg .sw{width:34px;height:0;border-top:4px solid var(--cyan);border-radius:2px}
+.lg.bk .sw{border-top:3px dashed var(--purple)}
+.lg p{font-size:clamp(13px,1.05vw,17px);color:var(--muted);margin-top:6px;line-height:1.45}
+.lg .pth{font-family:var(--mono);font-size:clamp(12px,.95vw,15px);color:#cfe9f2;margin-top:6px;display:block}
+.lg.bk .pth{color:#ddd3ff}
+.lg.dim{opacity:.45}
+
+/* ---------- 5 how ---------- */
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(8px,1.1vw,18px);margin:auto 0;position:relative}
+.pipe .rail{position:absolute;left:8%;right:8%;top:clamp(36px,3.6vw,56px);height:2px;background:var(--line);overflow:hidden}
+.pipe .rail i{position:absolute;top:0;left:-20%;width:20%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);animation:rail 2.8s linear infinite}
+@keyframes rail{to{left:100%}}
+.tech{text-align:center;position:relative;z-index:1;transition:.5s}
+.tech .ic{width:clamp(72px,7.2vw,112px);height:clamp(72px,7.2vw,112px);margin:0 auto;border-radius:20px;display:grid;place-items:center;background:#0b1324;border:1px solid var(--line);transition:.5s}
+.tech .ic svg{width:48%;height:48%;stroke:#8592ab;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:.5s}
+.tech.on .ic{border-color:rgba(34,211,238,.7);box-shadow:0 0 34px rgba(34,211,238,.3);transform:translateY(-4px)}
+.tech.on .ic svg{stroke:var(--cyan2)}
+.tech h4{font-size:clamp(16px,1.55vw,26px);margin-top:clamp(10px,1.6vh,16px);font-weight:650}
+.tech small{display:block;font-size:clamp(10px,.78vw,12px);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-top:3px}
+.tech p{font-size:clamp(13px,1.12vw,18px);color:var(--muted);line-height:1.45;margin-top:8px;padding:0 4px;transition:.5s}
+.tech.on p{color:#dfe7f3}
+.howfoot{margin-top:0;display:flex;align-items:center;gap:18px;padding-top:clamp(14px,2.4vh,26px);border-top:1px solid var(--line);font-size:clamp(14px,1.2vw,20px);color:#cbd5e3}
+.howfoot code{font-family:var(--mono);color:var(--cyan2);background:rgba(34,211,238,.07);padding:4px 10px;border-radius:6px;font-size:.92em}
+
+/* ---------- 6 experiment ---------- */
+#s6{padding-top:clamp(50px,8vh,96px)}
+.exp-grid{display:grid;grid-template-columns:1fr clamp(270px,25vw,380px);gap:clamp(14px,2vw,34px);flex:1;min-height:0;margin-top:clamp(6px,1.2vh,14px)}
+.panel{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);min-height:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{border:0;background:transparent;padding:clamp(7px,1.1vh,10px) 6px;border-radius:9px;font-size:clamp(12px,1vw,15px);font-weight:600;color:var(--muted);cursor:pointer;transition:.25s}
+.seg button.on{background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(167,139,250,.18));color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.seg button:disabled{cursor:not-allowed}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:11px;padding:clamp(9px,1.5vh,13px) 8px;font-size:clamp(13px,1.05vw,16px);font-weight:650;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn:hover:not(:disabled){background:rgba(255,255,255,.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.go{border-color:rgba(34,211,238,.45);color:var(--cyan2)}
+.btn.cut{border-color:rgba(251,113,133,.45);color:#fda4af}
+.btn.fix{border-color:rgba(52,211,153,.45);color:#6ee7b7}
+.btn.rst{color:#cbd5e1}
+.kv{border-top:1px solid var(--line);padding-top:clamp(4px,.8vh,8px)}
+.kv div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:clamp(4px,.75vh,7px) 0;font-size:clamp(12px,1vw,15px)}
+.kv dt{color:var(--muted)}
+.kv dd{font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:7px}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.c-ok{color:var(--green)} .c-bad{color:var(--red)} .c-warn{color:var(--amber)} .c-alt{color:var(--purple2)} .c-idle{color:var(--muted)}
+.timer{border:1px solid var(--line);border-radius:12px;padding:clamp(8px,1.3vh,12px) 14px;background:rgba(255,255,255,.025)}
+.timer .tt{display:flex;justify-content:space-between;font-size:clamp(11px,.9vw,13px);color:var(--muted);letter-spacing:.04em}
+.timer .tt b{color:var(--text);font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.06);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;border-radius:4px;background:linear-gradient(90deg,var(--purple),var(--cyan));transition:background .3s}
+.bar.low i{background:linear-gradient(90deg,var(--red),var(--amber))}
+.timer .tm{font-size:clamp(11px,.88vw,13px);color:var(--faint);margin-top:7px;line-height:1.4}
+.src{font-size:clamp(10px,.8vw,12px);color:var(--faint);line-height:1.45;margin-top:auto}
+.src .sw{display:flex;align-items:center;gap:8px;margin-bottom:6px;color:var(--muted);font-size:clamp(11px,.85vw,13px)}
+.toggle{width:34px;height:19px;border-radius:10px;background:rgba(255,255,255,.12);position:relative;cursor:pointer;border:0;flex:none;transition:.25s}
+.toggle::after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#cbd5e1;transition:.25s}
+.toggle.on{background:rgba(52,211,153,.55)} .toggle.on::after{left:17px;background:#fff}
+.toggle:disabled{opacity:.35;cursor:not-allowed}
+.banner{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:clamp(13px,1.1vw,17px);font-weight:650;padding:8px 16px;border-radius:10px;background:rgba(8,12,24,.85);border:1px solid var(--line);white-space:nowrap;transition:.3s;pointer-events:none}
+
+/* ---------- 7 results ---------- */
+.res-grid{display:grid;grid-template-columns:clamp(250px,26vw,420px) 1fr;gap:clamp(18px,3vw,54px);flex:1;min-height:0;margin-top:clamp(10px,2vh,22px)}
+.big{display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px);justify-content:center}
+.bigcard{padding:clamp(12px,2vh,20px) 0 clamp(8px,1.4vh,14px);border-top:2px solid var(--cyan)}
+.bigcard.sl{border-top-color:var(--purple)}
+.bigcard small{font-size:clamp(11px,.9vw,14px);letter-spacing:.18em;text-transform:uppercase;color:var(--cyan2);font-weight:650}
+.bigcard.sl small{color:var(--purple2)}
+.bigcard .v{font-size:clamp(44px,5.4vw,92px);font-weight:750;letter-spacing:-.035em;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums}
+.bigcard .v em{font-style:normal;font-size:.36em;font-weight:500;color:var(--muted);margin-left:6px;letter-spacing:0}
+.bigcard p{font-size:clamp(12px,1vw,16px);color:var(--muted);margin-top:6px}
+.ratio{font-size:clamp(14px,1.2vw,19px);color:#dfe6f2}
+.ratio b{color:var(--purple2)}
+.charts{display:grid;grid-template-rows:auto auto auto;gap:clamp(8px,1.6vh,18px);min-height:0;align-content:center}
+.ch-title{font-size:clamp(12px,.95vw,15px);color:var(--muted);letter-spacing:.06em;display:flex;justify-content:space-between;gap:12px}
+.ch-title b{color:var(--text);font-weight:600;letter-spacing:0}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.why{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,30px);font-size:clamp(12px,1.02vw,16px);line-height:1.5;color:#c9d3e2}
+.why b{color:var(--text)}
+.why div{border-left:2px solid var(--line);padding-left:12px}
+
+/* ---------- 8 conclusion ---------- */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.6vw,48px);margin-top:clamp(18px,4vh,46px)}
+.col h3{font-size:clamp(13px,1vw,16px);letter-spacing:.18em;text-transform:uppercase;color:var(--cyan2);font-weight:650;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.col.lim h3{color:var(--amber)}
+.col.res h3{color:var(--purple2)}
+.col ul{list-style:none;margin-top:clamp(10px,1.6vh,16px)}
+.col li{font-size:clamp(14px,1.22vw,20px);line-height:1.45;padding:clamp(5px,.9vh,9px) 0 clamp(5px,.9vh,9px) 20px;position:relative;color:#d8e0ec}
+.col li::before{content:"";position:absolute;left:0;top:clamp(14px,1.3vw,20px);width:7px;height:7px;border-radius:50%;background:var(--cyan)}
+.col.res li::before{background:var(--purple)}
+.col.lim li::before{background:var(--amber)}
+.endline{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:30px;padding-top:clamp(14px,2.4vh,26px)}
+.endline .claim{font-size:clamp(16px,1.45vw,24px);color:#e7edf7;max-width:30em;line-height:1.4;border-left:3px solid var(--purple);padding-left:16px}
+.thanks{font-size:clamp(40px,5vw,86px);font-weight:750;letter-spacing:-.03em;line-height:1;text-align:right}
+.thanks small{display:block;font-size:.32em;font-weight:400;color:var(--muted);letter-spacing:.02em;margin-top:8px}
+
+@media (max-width:900px){
+  .topo-grid,.exp-grid,.res-grid{grid-template-columns:1fr}
+  .legend{flex-direction:row}
+  .pipe{grid-template-columns:repeat(3,1fr);row-gap:28px}
+  .pipe .rail{display:none}
+  .cols,.chips,.why{grid-template-columns:1fr}
+  .idline{grid-template-columns:repeat(2,auto)}
+  html,body{overflow:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body class="s0">
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="brand">SH<b>!</b>VA</div>
+<div id="mode" title="Where the numbers in the experiment come from"><i></i><span>OFFLINE SIMULATION</span></div>
+
+<main id="deck">
+
+<!-- ============ 1 INTRODUCTION ============ -->
+<section class="slide" id="s1" data-title="Introduction">
+  <div class="intro-topo" aria-hidden="true"><svg id="introSvg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="eyebrow rv" style="--d:0">An-Najah National University</div>
+  <div class="hero" aria-label="SH!VA"><span style="transition-delay:.15s">SH</span><span class="bang" style="transition-delay:.35s">!</span><span style="transition-delay:.5s">VA</span></div>
+  <div class="subhero rv" style="--d:5">Network Automation Lab</div>
+  <div class="drawline"></div>
+  <p class="lead oneliner rv" style="--d:7">An automated lab that builds a real routed network, breaks it on purpose, and measures how fast it recovers.</p>
+  <div class="idline">
+    <div class="rv" style="--d:9"><small>Student</small><span>Ahmad Noman Hamad</span></div>
+    <div class="rv" style="--d:11"><small>Major</small><span>Network and Information Security</span></div>
+    <div class="rv" style="--d:12"><small>University</small><span>An-Najah National University</span></div>
+    <div class="rv" style="--d:13"><small>Supervisor</small><span>Dr. Jehad Hamamreh</span></div>
+  </div>
+</section>
+
+<!-- ============ 2 PROBLEM ============ -->
+<section class="slide" id="s2" data-title="The Problem">
+  <div class="eyebrow rv"><span class="num">02</span> The problem</div>
+  <h2 class="title rv" style="--d:1">When a link fails, <span class="grad">the service stops.</span></h2>
+  <div class="prob-grid">
+    <div class="svgwrap rv" style="--d:2"><svg id="probSvg" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="chips">
+      <div class="chip rv" style="--d:3"><b>Users notice</b>Calls freeze, pages stop loading, sessions drop.</div>
+      <div class="chip rv" style="--d:4"><b>Outage lasts</b>until the network detects the failure and switches to another path.</div>
+      <div class="chip key rv" style="--d:5"><b>Key question</b>How fast is a failure detected? And can we measure it the same way every time?</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 SOLUTION ============ -->
+<section class="slide" id="s3" data-title="The Solution">
+  <div class="eyebrow rv"><span class="num">03</span> The solution</div>
+  <h2 class="title rv" style="--d:1">SH!VA makes resilience testing <span class="grad">automatic and repeatable.</span></h2>
+  <div class="flow" id="flow">
+    <div class="track"><i></i></div>
+    <div class="step rv" style="--d:2"><div class="orb"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg></div><h3>Build</h3><p>One file creates the whole network.</p></div>
+    <div class="step rv" style="--d:3"><div class="orb"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></div><h3>Test</h3><p>Automatic checks prove it works.</p></div>
+    <div class="step rv" style="--d:4"><div class="orb"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h3>Measure</h3><p>Break a link on purpose. Probe every 20 ms.</p></div>
+    <div class="step rv" style="--d:5"><div class="orb"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div><h3>Recover</h3><p>Verify the backup path and the return.</p></div>
+  </div>
+  <div class="stats">
+    <div class="stat rv" style="--d:6"><b class="grad">1 file</b><span>defines the network (topology.yml)</span></div>
+    <div class="stat rv" style="--d:7"><b>18 / 18</b><span>automated project checks passed</span></div>
+    <div class="stat rv" style="--d:8"><b>5 / 5</b><span>native netlab validation tests</span></div>
+    <div class="stat rv" style="--d:9"><b>17</b><span>recorded failure experiments</span></div>
+  </div>
+</section>
+
+<!-- ============ 4 TOPOLOGY ============ -->
+<section class="slide" id="s4" data-title="Network Topology">
+  <div class="eyebrow rv"><span class="num">04</span> Network topology</div>
+  <h2 class="title rv" style="--d:1">Three routers, two PCs, <span class="grad">two possible paths.</span></h2>
+  <div class="topo-grid">
+    <div class="svgwrap rv" style="--d:2"><svg id="topoSvg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="legend">
+      <div class="lg pr rv" style="--d:3" data-path="primary"><div class="ln"><span class="sw"></span>Primary path</div><span class="pth">PC1 → R2 → R3 → PC2</span><p>OSPF cost 20. The shortest path, used in normal operation.</p></div>
+      <div class="lg bk rv" style="--d:4" data-path="backup"><div class="ln"><span class="sw"></span>Backup path</div><span class="pth">PC1 → R2 → R1 → R3 → PC2</span><p>OSPF cost 30. Used only if the R2–R3 link fails.</p></div>
+      <p class="foot rv" style="--d:5">Every router link has OSPF cost 10. OSPF always picks the cheapest path. Click a path to highlight it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 HOW IT WORKS ============ -->
+<section class="slide" id="s5" data-title="How It Works">
+  <div class="eyebrow rv"><span class="num">05</span> How it works</div>
+  <h2 class="title rv" style="--d:1">From one file <span class="grad">to a running network.</span></h2>
+  <div class="pipe" id="pipe">
+    <div class="rail"><i></i></div>
+    <div class="tech rv" style="--d:2"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13l-2 2 2 2M15 13l2 2-2 2"/></svg></div><h4>Automation</h4><small>YAML · Bash · Python</small><p>I describe the network once. Scripts do the rest.</p></div>
+    <div class="tech rv" style="--d:3"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg></div><h4>netlab</h4><small>Infrastructure as Code</small><p>Reads the file and generates every configuration.</p></div>
+    <div class="tech rv" style="--d:4"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="8.5" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v2h11v-2M12 12v2"/></svg></div><h4>Containerlab</h4><small>Lab builder</small><p>Creates the virtual lab and wires the links.</p></div>
+    <div class="tech rv" style="--d:5"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div><h4>Docker</h4><small>Containers</small><p>Runs each router and PC as a light container.</p></div>
+    <div class="tech rv" style="--d:6"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 10h10l-3-3M17 14H7l3 3"/></svg></div><h4>FRRouting</h4><small>Router software</small><p>Real open-source routing software in every router.</p></div>
+    <div class="tech rv" style="--d:7"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><circle cx="12" cy="5" r="2"/><path d="M6.5 16.5l4.3-9.6M17.5 16.5l-4.3-9.6M7 18h10"/></svg></div><h4>OSPF</h4><small>Routing protocol</small><p>Finds the best path, and the backup when a link fails.</p></div>
+  </div>
+  <div class="howfoot rv" style="--d:9"><span class="muted">Result:</span> a validated five-node network in one command <code>./scripts/start.sh</code></div>
+</section>
+
+<!-- ============ 6 EXPERIMENT ============ -->
+<section class="slide" id="s6" data-title="Failure Experiment">
+  <div class="eyebrow rv"><span class="num">06</span> Interactive failure experiment</div>
+  <h2 class="title rv" style="--d:1">Cut the R2–R3 link. <span class="grad">Watch OSPF recover.</span></h2>
+  <div class="exp-grid">
+    <div class="svgwrap rv" style="--d:2"><svg id="expSvg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg><div class="banner" id="expBanner">Press <b>Start Traffic</b></div></div>
+    <div class="panel rv" style="--d:3">
+      <div class="seg" id="ftype"><button class="on" data-mode="link">Physical Failure</button><button data-mode="silent">Silent Failure</button></div>
+      <div class="ctl">
+        <button class="btn go" id="bStart"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>Start Traffic</button>
+        <button class="btn cut" id="bCut"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Cut Link</button>
+        <button class="btn fix" id="bRestore"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Restore Link</button>
+        <button class="btn rst" id="bReset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Reset Demo</button>
+      </div>
+      <dl class="kv">
+        <div><dt>Network status</dt><dd id="kStatus"><span class="pill c-idle"><i></i>Idle</span></dd></div>
+        <div><dt>Active path</dt><dd id="kPath" class="mono">PC1 → R2 → R3 → PC2</dd></div>
+        <div><dt>Packet loss</dt><dd id="kLoss">0 probes</dd></div>
+        <div><dt>Outage duration</dt><dd id="kOutage">—</dd></div>
+        <div><dt>Recovery</dt><dd id="kRecovery" class="c-idle">—</dd></div>
+      </dl>
+      <div class="timer" id="timerBox">
+        <div class="tt"><span>R2 OSPF Dead timer (4 s)</span><b id="tVal">4.0 s</b></div>
+        <div class="bar" id="tBar"><i id="tFill"></i></div>
+        <div class="tm" id="tMsg">Reset by every Hello from R3 (sent every 1 s).</div>
+      </div>
+      <div class="src">
+        <div class="sw"><button class="toggle" id="liveToggle" disabled aria-label="Use live lab"></button><span id="liveLbl">Live lab: not connected</span></div>
+        <span id="srcNote">Offline simulation: behaviour follows the configured timers (Hello 1 s, Dead 4 s). Values shown here are simulated, not measurements.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 RESULTS ============ -->
+<section class="slide" id="s7" data-title="Experimental Results">
+  <div class="eyebrow rv"><span class="num">07</span> Experimental results <span class="muted" style="letter-spacing:.12em">· recorded measurements</span></div>
+  <h2 class="title rv" style="--d:1">A silent failure lasts <span class="grad">about 175× longer.</span></h2>
+  <div class="res-grid">
+    <div class="big">
+      <div class="bigcard rv" style="--d:2"><small>Physical failure · median outage</small><div class="v"><span data-count="20" data-dec="0">0</span><em>ms</em></div><p>1 lost probe (range 1–2) · n = 12 runs</p></div>
+      <div class="bigcard sl rv" style="--d:3"><small>Silent failure · median outage</small><div class="v"><span data-count="3502.8" data-dec="1">0</span><em>ms</em></div><p>175 lost probes (range 164–195) · n = 5 runs</p></div>
+      <div class="ratio rv" style="--d:4">3502.8 ÷ 20 ≈ <b>175×</b>. Detection, not route calculation, decides the outage.</div>
+    </div>
+    <div class="charts">
+      <div class="rv" style="--d:4"><div class="ch-title"><b>Median per metric</b><span>milliseconds · 0 – 4000</span></div><div class="chart"><svg id="barSvg" viewBox="0 0 760 196"></svg></div></div>
+      <div class="rv" style="--d:5"><div class="ch-title"><b>Outage of every recorded run</b><span>shaded = 3–4 s window predicted by Hello 1 s / Dead 4 s</span></div><div class="chart"><svg id="stripSvg" viewBox="0 0 760 120"></svg></div></div>
+      <div class="why rv" style="--d:6">
+        <div><b>Why is silent slower?</b> In a physical failure the interface goes down, so the router knows at once. In a silent failure the interface stays up, so OSPF notices only when no Hello arrives for 4 s (the Dead timer). With Hellos every 1 s, detection takes 3–4 s.</div>
+        <div><b>Outage vs convergence.</b> <i>Outage</i> = time traffic was lost (20 ms probes). <i>Convergence</i> = time until R2's routing table switched path. Control-plane times (*) are upper bounds: they include about 57 ms of command latency.</div>
+      </div>
+    </div>
+  </div>
+  <p class="foot rv" style="--d:7;margin-top:clamp(8px,1.4vh,14px)">Source: 17 recorded runs (12 physical, 5 silent), 27 Nov – 1 Dec 2026, files results/failover/&lt;run&gt;/ and the research paper (Table: summary statistics). These are research medians, not values from today's demo.</p>
+</section>
+
+<!-- ============ 8 CONCLUSION ============ -->
+<section class="slide" id="s8" data-title="Contribution & Conclusion">
+  <div class="eyebrow rv"><span class="num">08</span> Contribution & conclusion</div>
+  <h2 class="title rv" style="--d:1">What I built, <span class="grad">and what it shows.</span></h2>
+  <div class="cols">
+    <div class="col rv" style="--d:2"><h3>What I built</h3><ul>
+      <li>A complete lab generated from one topology file</li>
+      <li>Scripts to start, test, fail, measure and collect evidence</li>
+      <li>A secure live dashboard with verified paths</li>
+      <li>A dataset of 17 recorded failure experiments</li></ul></div>
+    <div class="col res rv" style="--d:3"><h3>What it shows</h3><ul>
+      <li>Physical failure: about 20 ms outage</li>
+      <li>Silent failure: about 3.5 s, set by the OSPF Dead timer</li>
+      <li>Failure detection dominates the outage</li>
+      <li>Experiments can be repeated and checked by others</li></ul></div>
+    <div class="col lim rv" style="--d:4"><h3>Limitations</h3><ul>
+      <li>Small topology on one virtual machine</li>
+      <li>Small samples: 12 and 5 runs</li>
+      <li>Timings are upper bounds (+≈57 ms)</li>
+      <li>One OSPF timer setting; BFD not tested</li></ul></div>
+  </div>
+  <div class="endline">
+    <div class="claim rv" style="--d:6">An engineering and educational integration of existing tools.<br><span class="muted">Not a new routing protocol, and not a new scientific discovery.</span></div>
+    <div class="thanks rv" style="--d:8"><span class="grad">Thank you</span><small>Questions are welcome</small></div>
+  </div>
+</section>
+</main>
+
+<div id="hint"><kbd>←</kbd> <kbd>→</kbd> navigate · <kbd>F</kbd> fullscreen · <kbd>N</kbd> notes · <kbd>?</kbd> help</div>
+<div id="nav">
+  <div id="dots"></div>
+  <button class="nbtn" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <span class="count"><b id="cur">01</b> / 08</span>
+  <button class="nbtn" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+</div>
+<div id="progress"></div>
+<div id="notes" role="note"><div class="nh"><span>PRESENTER NOTES · <span id="noteTitle"></span></span><span>N hide · P separate window</span></div><div class="nb" id="noteBody"></div></div>
+<div id="help"><div class="box"><h3>Keyboard</h3><table>
+<tr><td><kbd>→</kbd> <kbd>Space</kbd> <kbd>PgDn</kbd></td><td>Next section</td></tr>
+<tr><td><kbd>←</kbd> <kbd>PgUp</kbd></td><td>Previous section</td></tr>
+<tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>First / last section</td></tr>
+<tr><td><kbd>F</kbd></td><td>Fullscreen on / off</td></tr>
+<tr><td><kbd>N</kbd></td><td>Presenter notes on this screen (the audience sees them if the screen is mirrored)</td></tr>
+<tr><td><kbd>P</kbd></td><td>Presenter notes in a separate window (move it to your laptop screen in "Extend" mode)</td></tr>
+<tr><td><kbd>?</kbd> / <kbd>Esc</kbd></td><td>This help / close</td></tr>
+</table></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Presenter notes (simple Palestinian Arabic). Hidden by default.
+   ===================================================================== */
+const NOTES = [
+`مرحبا، أنا أحمد نعمان حمد، تخصص أمن المعلومات والشبكات بجامعة النجاح، وبإشراف الدكتور جهاد حمامرة. مشروعي اسمه SH!VA Network Automation Lab. الفكرة بجملة وحدة: بنيت مختبر شبكات أوتوماتيكي، بيبني شبكة راوترات حقيقية، بيكسر رابط فيها عن قصد، وبيقيس قديش الشبكة بتاخد وقت لحتى ترجع تشتغل. (حوالي 30 ثانية)`,
+`تخيلوا إنكم بمكالمة فيديو، وفجأة الكيبل بين راوترين انقطع. الخدمة بتوقف. المستخدم بحس بهاد الانقطاع لحد ما الشبكة تكتشف المشكلة وتلاقي طريق ثاني. فالسؤال المهم: قديش بتاخد الشبكة لتكتشف الفشل؟ ودراسة هاد الإشي يدوياً صعبة: بناء المختبر بياخد وقت، وكل مرة بتطلع التجربة مختلفة. (حوالي 40 ثانية)`,
+`الحل هو SH!VA، وبيعمل أربع خطوات أوتوماتيكياً: Build: بيبني الشبكة كاملة من ملف واحد. Test: بيعمل فحوصات أوتوماتيكية، ونجحت 18 من 18، و5 من 5 فحوصات netlab. Measure: بيقطع الرابط عن قصد وبيبعث probe كل 20 ملي ثانية عشان يقيس الانقطاع. Recover: بيرجّع الرابط وبيتأكد إنه الطريق الأصلي رجع. وعندي 17 تجربة مسجلة. (حوالي 45 ثانية)`,
+`هاي الشبكة الحقيقية تبعت المشروع: ثلاث راوترات R1 وR2 وR3 على شكل مثلث، وجهازين PC1 وPC2. كل رابط بين الراوترات تكلفته 10. الطريق الأساسي من PC1 لـ PC2 هو R2 ثم R3 مباشرة، وتكلفته 20. وفي طريق احتياطي عن طريق R1 تكلفته 30. بروتوكول OSPF دايماً بيختار الأرخص، فالترافيك بيمشي على الأساسي، وR1 بيضل جاهز كبديل. (اكبس على أي طريق عشان يتلوّن) (حوالي 40 ثانية)`,
+`كيف بيشتغل؟ أنا بكتب الشبكة مرة وحدة بملف اسمه topology.yml. netlab بيقرأ الملف وبيولّد كل الإعدادات لحاله. Containerlab بيبني المختبر وبيوصّل الروابط، وDocker بيشغّل كل راوتر وكل PC كـ container خفيف. جوّا كل راوتر في FRRouting، وهو برنامج راوتنج حقيقي، وعليه OSPF اللي بيلاقي أحسن طريق والطريق البديل. مهم أوضح: أنا ما اخترعت هاي الأدوات؛ مساهمتي إني ربطتها مع بعض بسكربتات أوتوماتيكية وقياس وداشبورد. (حوالي 45 ثانية)`,
+`هاد أهم جزء. بكبس Start Traffic: شايفين الباكيتات ماشية من PC1 لـ R2 لـ R3 لـ PC2. أول إشي Physical Failure: بكبس Cut Link، الرابط بيصير أحمر والواجهة DOWN، فالراوتر بيعرف فوراً، والترافيك بيتحوّل عن طريق R1 تقريباً بدون انقطاع. بكبس Restore Link: بعد حوالي ثانية بترجع علاقة OSPF وبيرجع الطريق الأصلي. بعدين بختار Silent Failure وبكبس Cut: الواجهة بتضل UP بس كل الباكيتات بتضيع. لاحظوا العدّاد: R2 ما بيعرف إنه في مشكلة إلا لما يخلص الـ Dead timer، يعني 4 ثواني بدون Hello. بعدها بيتحوّل للطريق الاحتياطي. بالآخر بكبس Restore ثم Reset Demo. انتبه: الشارة فوق بتحكي إذا هاي LIVE LAB أو OFFLINE SIMULATION؛ المحاكاة مش قياسات حقيقية. (حوالي دقيقتين)`,
+`هاي نتائج حقيقية من 17 تجربة مسجلة: 12 physical و5 silent، مع probe كل 20 ملي ثانية. بالـ physical الوسيط 20 ملي ثانية انقطاع، يعني probe وحدة ضايعة. بالـ silent الوسيط 3502.8 ملي ثانية، يعني تقريباً 175 مرة أطول. وكل تجارب الـ silent وقعت بين 3 و4 ثواني، وهاد بالضبط اللي بتتوقعه النظرية: Hello كل ثانية وDead بعد 4 ثواني. يعني الاكتشاف هو اللي بيحدد الانقطاع، مش حساب الطريق. والفرق بين الاثنين: الانقطاع هو الوقت اللي ضاع فيه الترافيك، أما الـ convergence فهو وقت تغيّر جدول التوجيه بالراوتر، وأرقامه upper bound لأنها بتشمل حوالي 57 ملي ثانية تأخير بالأوامر. (حوالي دقيقة)`,
+`الخلاصة: بنيت مختبر أوتوماتيكي من ملف واحد، مع سكربتات للفشل والقياس، وداشبورد آمن، و17 تجربة موثقة. التجارب بتبيّن إنه الفشل الصامت أخطر لأنه بيستنى الـ Dead timer. وبكل صراحة: هاد مش بروتوكول جديد ولا اكتشاف علمي جديد، هو تكامل هندسي وتعليمي بيخلّي التجارب قابلة للتكرار. القيود: شبكة صغيرة على VM واحد، عينات صغيرة، أرقام التحكم upper bound، وما جربت BFD. شكراً إلكم، وجاهز للأسئلة. (حوالي 40 ثانية)`
+];
+
+/* =====================================================================
+   Helpers
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const fmtMs = (ms) => ms == null ? "—" : (ms >= 1000 ? (ms / 1000).toFixed(2) + " s" : Math.round(ms) + " ms");
+function toast(msg, ms = 3200) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms); }
+const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* =====================================================================
+   Background network canvas
+   ===================================================================== */
+const BG = (() => {
+  const c = $("#bg"), ctx = c.getContext("2d");
+  let W = 0, H = 0, dpr = 1, pts = [], pulses = [], strength = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(70, Math.max(28, W * H / 26000)));
+    pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * 12, vy: (Math.random() - .5) * 12, r: 1 + Math.random() * 1.6, h: Math.random() < .55 ? 0 : 1 }));
+  }
+  function step(dt) {
+    ctx.clearRect(0, 0, W, H);
+    const D = Math.min(190, W / 7);
+    for (const p of pts) {
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20; if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20;
+    }
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy);
+      if (d < D) {
+        ctx.strokeStyle = `rgba(120,170,220,${(1 - d / D) * .16 * strength})`; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        if (!reduced && Math.random() < .0009 * strength && pulses.length < 14) pulses.push({ a, b, t: 0, s: .5 + Math.random() * .6 });
+      }
+    }
+    for (const p of pts) { ctx.fillStyle = p.h ? `rgba(167,139,250,${.55 * strength})` : `rgba(34,211,238,${.55 * strength})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    pulses = pulses.filter(q => (q.t += dt * q.s) < 1);
+    for (const q of pulses) {
+      const x = q.a.x + (q.b.x - q.a.x) * q.t, y = q.a.y + (q.b.y - q.a.y) * q.t;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 9); g.addColorStop(0, `rgba(103,232,249,${.9 * strength})`); g.addColorStop(1, "rgba(103,232,249,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill();
+    }
+  }
+  window.addEventListener("resize", resize); resize();
+  return { step, set: (s) => { strength = s; c.style.opacity = s < .5 ? .55 : 1; } };
+})();
+
+/* =====================================================================
+   Topology drawing (shared by sections 4 and 6)
+   ===================================================================== */
+const NODES = {
+  pc1: { x: 95, y: 410, t: "pc", label: "PC1", sub: "172.16.0.4" },
+  r2: { x: 330, y: 410, t: "r", label: "R2", sub: "10.0.0.2" },
+  r3: { x: 670, y: 410, t: "r", label: "R3", sub: "10.0.0.3" },
+  pc2: { x: 905, y: 410, t: "pc", label: "PC2", sub: "172.16.1.5" },
+  r1: { x: 500, y: 140, t: "r", label: "R1", sub: "10.0.0.1" },
+};
+const LINKS = [["pc1", "r2"], ["r2", "r3"], ["r2", "r1"], ["r1", "r3"], ["r3", "pc2"]];
+const lk = (a, b) => [a, b].sort().join("-");
+
+function defs(svg) {
+  const d = svgEl("defs", null, svg);
+  d.innerHTML = `
+  <radialGradient id="rFill" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#1b2944"/><stop offset="1" stop-color="#0a1222"/></radialGradient>
+  <linearGradient id="rStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+  <radialGradient id="pGlow"><stop offset="0" stop-color="#67e8f9" stop-opacity=".9"/><stop offset="1" stop-color="#67e8f9" stop-opacity="0"/></radialGradient>
+  <radialGradient id="pGlowB"><stop offset="0" stop-color="#c4b5fd" stop-opacity=".9"/><stop offset="1" stop-color="#c4b5fd" stop-opacity="0"/></radialGradient>
+  <radialGradient id="redGlow"><stop offset="0" stop-color="#fb7185" stop-opacity=".95"/><stop offset="1" stop-color="#fb7185" stop-opacity="0"/></radialGradient>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>`;
+}
+
+function buildTopo(svg, opt = {}) {
+  svg.innerHTML = ""; defs(svg);
+  const gLinks = svgEl("g", null, svg), gOver = svgEl("g", null, svg), gHello = svgEl("g", null, svg),
+        gPk = svgEl("g", null, svg), gNodes = svgEl("g", null, svg), gFx = svgEl("g", null, svg);
+  const links = {};
+  // LAN labels
+  if (opt.lans !== false) {
+    svgEl("text", { x: 212, y: 392, "text-anchor": "middle", fill: "#56627a", "font-size": 15, "font-family": "Consolas,monospace" }, gLinks).textContent = "172.16.0.0/24";
+    svgEl("text", { x: 788, y: 392, "text-anchor": "middle", fill: "#56627a", "font-size": 15, "font-family": "Consolas,monospace" }, gLinks).textContent = "172.16.1.0/24";
+  }
+  for (const [a, b] of LINKS) {
+    const A = NODES[a], B = NODES[b], key = lk(a, b), core = a[0] === "r" && b[0] === "r";
+    const glow = svgEl("line", { x1: A.x, y1: A.y, x2: B.x, y2: B.y, stroke: "#22d3ee", "stroke-width": 14, opacity: 0, "stroke-linecap": "round", filter: "url(#soft)" }, gLinks);
+    const line = svgEl("line", { x1: A.x, y1: A.y, x2: B.x, y2: B.y, stroke: "rgba(148,163,184,.32)", "stroke-width": core ? 4 : 3, "stroke-linecap": "round" }, gLinks);
+    let cost = null;
+    if (core && opt.costs !== false) {
+      const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+      const off = key === "r2-r3" ? { dx: 0, dy: 34 } : key === "r1-r2" ? { dx: -34, dy: -6 } : { dx: 34, dy: -6 };
+      cost = svgEl("text", { x: mx + off.dx, y: my + off.dy, "text-anchor": "middle", fill: "#6b7891", "font-size": 15, "font-family": "Segoe UI,sans-serif" }, gLinks);
+      cost.textContent = "cost 10";
+    }
+    links[key] = { line, glow, cost, a, b, A, B, core };
+  }
+  // path overlays
+  const poly = (ids) => ids.map(i => `${NODES[i].x},${NODES[i].y}`).join(" ");
+  const prim = svgEl("polyline", { points: poly(["pc1", "r2", "r3", "pc2"]), fill: "none", stroke: "#22d3ee", "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0 }, gOver);
+  const back = svgEl("polyline", { points: poly(["r2", "r1", "r3"]), fill: "none", stroke: "#a78bfa", "stroke-width": 4, "stroke-dasharray": "10 12", "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0 }, gOver);
+  back.style.animation = "dash 1.2s linear infinite";
+  // nodes
+  const nodeEls = {};
+  for (const id in NODES) {
+    const n = NODES[id], g = svgEl("g", { transform: `translate(${n.x},${n.y})` }, gNodes);
+    const halo = svgEl("circle", { r: 62, fill: "url(#pGlow)", opacity: 0 }, g);
+    if (n.t === "r") {
+      svgEl("circle", { r: 44, fill: "url(#rFill)", stroke: "url(#rStroke)", "stroke-width": 2.5 }, g);
+      svgEl("path", { d: "M-20 -8 H16 M8 -15 L16 -8 L8 -1 M20 8 H-16 M-8 1 L-16 8 L-8 15", stroke: "#cfefff", "stroke-width": 3, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+      const t = svgEl("text", { y: 74, "text-anchor": "middle", fill: "#e8eef8", "font-size": 24, "font-weight": 700, "font-family": "Segoe UI,sans-serif" }, g); t.textContent = n.label;
+      if (opt.subs !== false) { const s = svgEl("text", { y: 95, "text-anchor": "middle", fill: "#6b7891", "font-size": 14, "font-family": "Consolas,monospace" }, g); s.textContent = n.sub; }
+    } else {
+      svgEl("rect", { x: -36, y: -30, width: 72, height: 50, rx: 7, fill: "url(#rFill)", stroke: "#7dd3fc", "stroke-opacity": .7, "stroke-width": 2 }, g);
+      svgEl("rect", { x: -27, y: -22, width: 54, height: 33, rx: 3, fill: "rgba(34,211,238,.10)" }, g);
+      svgEl("path", { d: "M-12 30 H12 M0 20 V30", stroke: "#7dd3fc", "stroke-opacity": .7, "stroke-width": 2.4, "stroke-linecap": "round" }, g);
+      const t = svgEl("text", { y: 62, "text-anchor": "middle", fill: "#e8eef8", "font-size": 22, "font-weight": 700, "font-family": "Segoe UI,sans-serif" }, g); t.textContent = n.label;
+      if (opt.subs !== false) { const s = svgEl("text", { y: 82, "text-anchor": "middle", fill: "#6b7891", "font-size": 14, "font-family": "Consolas,monospace" }, g); s.textContent = n.sub; }
+    }
+    nodeEls[id] = { g, halo };
+  }
+  return { svg, links, prim, back, gPk, gHello, gFx, gOver, nodeEls };
+}
+(function addDashKeyframes() { const s = document.createElement("style"); s.textContent = "@keyframes dash{to{stroke-dashoffset:-44}}"; document.head.appendChild(s); })();
+
+/* Moving packets along links. A packet travels one link at a time and asks route(node) at each hop. */
+function makePacketLayer(topo) {
+  const list = [];
+  function spawn(from, to, o = {}) {
+    const g = svgEl("g", null, o.hello ? topo.gHello : topo.gPk);
+    if (o.hello) {
+      svgEl("circle", { r: 5, fill: "#c4b5fd", opacity: .9 }, g);
+    } else {
+      svgEl("circle", { r: 17, fill: o.alt ? "url(#pGlowB)" : "url(#pGlow)" }, g);
+      svgEl("circle", { r: 6.5, fill: o.alt ? "#ede9fe" : "#ecfeff" }, g);
+    }
+    const p = { from, to, t: 0, g, speed: o.speed || 300, hello: !!o.hello, alive: true, alt: !!o.alt, onHop: o.onHop, onDone: o.onDone, dropAt: null };
+    place(p); list.push(p); return p;
+  }
+  function place(p) {
+    const A = NODES[p.from], B = NODES[p.to];
+    p.g.setAttribute("transform", `translate(${A.x + (B.x - A.x) * p.t},${A.y + (B.y - A.y) * p.t})`);
+  }
+  function drop(p, red = true) {
+    if (!p.alive) return; p.alive = false;
+    const A = NODES[p.from], B = NODES[p.to], x = A.x + (B.x - A.x) * p.t, y = A.y + (B.y - A.y) * p.t;
+    p.g.remove();
+    if (red) {
+      const fx = svgEl("g", { transform: `translate(${x},${y})` }, topo.gFx);
+      svgEl("circle", { r: p.hello ? 10 : 20, fill: "url(#redGlow)" }, fx);
+      svgEl("path", { d: p.hello ? "M-4 -4 L4 4 M4 -4 L-4 4" : "M-7 -7 L7 7 M7 -7 L-7 7", stroke: "#fecdd3", "stroke-width": 2.6, "stroke-linecap": "round" }, fx);
+      fx.animate([{ opacity: 1, transform: `translate(${x}px,${y}px) scale(1)` }, { opacity: 0, transform: `translate(${x}px,${y}px) scale(1.7)` }], { duration: 900, easing: "ease-out" }).onfinish = () => fx.remove();
+    }
+  }
+  function update(dt, linkCheck) {
+    for (const p of list) {
+      if (!p.alive) continue;
+      const A = NODES[p.from], B = NODES[p.to], len = Math.hypot(B.x - A.x, B.y - A.y);
+      p.t += p.speed * dt / len;
+      const verdict = linkCheck ? linkCheck(p) : "ok";
+      if (verdict === "drop") { drop(p); continue; }
+      if (verdict === "dropMid" && p.t >= .5) { p.t = .5; drop(p); continue; }
+      if (p.t >= 1) {
+        p.t = 1;
+        const next = p.onHop ? p.onHop(p, p.to) : null;
+        if (next === "done") { p.alive = false; p.g.remove(); if (p.onDone) p.onDone(p); continue; }
+        if (next === "drop" || !next) { drop(p); continue; }
+        p.t = 0; p.from = p.to; p.to = next;
+      }
+      place(p);
+    }
+    for (let i = list.length - 1; i >= 0; i--) if (!list[i].alive) list.splice(i, 1);
+  }
+  function clear() { for (const p of list) { p.alive = false; p.g.remove(); } list.length = 0; topo.gFx.innerHTML = ""; }
+  return { spawn, update, clear, list };
+}
+function flash(topo, id, color = "url(#pGlow)") {
+  const h = topo.nodeEls[id].halo; h.setAttribute("fill", color);
+  h.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 650, easing: "ease-out" });
+}
+
+/* =====================================================================
+   Section 1 - animated network introduction (the real five-node topology)
+   ===================================================================== */
+const Intro = (() => {
+  const topo = buildTopo($("#introSvg"), { subs: false, costs: false, lans: false });
+  const pl = makePacketLayer(topo);
+  let t = 0, spawnT = 0, anims = [];
+  const order = ["pc1", "r2", "r1", "r3", "pc2"];
+  function reset() {
+    pl.clear(); t = 0; spawnT = 0; anims.forEach(a => a.cancel()); anims = [];
+    order.forEach((id, i) => anims.push(topo.nodeEls[id].g.animate(
+      [{ opacity: 0, transform: `translate(${NODES[id].x}px,${NODES[id].y}px) scale(.4)` }, { opacity: 1, transform: `translate(${NODES[id].x}px,${NODES[id].y}px) scale(1)` }],
+      { duration: 700, delay: 500 + i * 180, easing: "cubic-bezier(.2,.8,.2,1.2)", fill: "both" })));
+    Object.values(topo.links).forEach((l, i) => {
+      const len = Math.hypot(l.B.x - l.A.x, l.B.y - l.A.y);
+      l.line.style.strokeDasharray = len; 
+      anims.push(l.line.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 900, delay: 1300 + i * 160, easing: "ease-out", fill: "both" }));
+    });
+    topo.prim.setAttribute("opacity", 0); topo.back.setAttribute("opacity", 0);
+  }
+  function route(p, at) { return at === "pc2" ? "done" : { pc1: "r2", r2: "r3", r3: "pc2" }[at]; }
+  function update(dt) {
+    t += dt;
+    if (t > 2.6) {
+      topo.prim.setAttribute("opacity", Math.min(.45, (t - 2.6) * .4));
+      topo.back.setAttribute("opacity", Math.min(.5, (t - 3) * .4));
+      spawnT -= dt;
+      if (spawnT <= 0) { spawnT = .5; pl.spawn("pc1", "r2", { speed: 300, onHop: route, onDone: () => flash(topo, "pc2") }); }
+    }
+    pl.update(dt);
+  }
+  return { update, reset };
+})();
+
+/* =====================================================================
+   Section 2 - problem animation (single path, failure, interruption)
+   ===================================================================== */
+const Problem = (() => {
+  const svg = $("#probSvg");
+  const P = { a: { x: 90, y: 150 }, b: { x: 380, y: 150 }, c: { x: 620, y: 150 }, d: { x: 910, y: 150 } };
+  svgEl("defs", null, svg).innerHTML = `<radialGradient id="pg2"><stop offset="0" stop-color="#67e8f9" stop-opacity=".9"/><stop offset="1" stop-color="#67e8f9" stop-opacity="0"/></radialGradient><radialGradient id="rg2"><stop offset="0" stop-color="#fb7185" stop-opacity=".95"/><stop offset="1" stop-color="#fb7185" stop-opacity="0"/></radialGradient>`;
+  const L1 = svgEl("line", { x1: P.a.x, y1: 150, x2: P.b.x, y2: 150, stroke: "rgba(148,163,184,.35)", "stroke-width": 3 }, svg);
+  const Lm = svgEl("line", { x1: P.b.x, y1: 150, x2: P.c.x, y2: 150, stroke: "rgba(148,163,184,.35)", "stroke-width": 4 }, svg);
+  svgEl("line", { x1: P.c.x, y1: 150, x2: P.d.x, y2: 150, stroke: "rgba(148,163,184,.35)", "stroke-width": 3 }, svg);
+  const cutMark = svgEl("g", { transform: "translate(500,150)", opacity: 0 }, svg);
+  svgEl("circle", { r: 26, fill: "url(#rg2)" }, cutMark);
+  svgEl("path", { d: "M-10 -10 L10 10 M10 -10 L-10 10", stroke: "#fecdd3", "stroke-width": 3.5, "stroke-linecap": "round" }, cutMark);
+  const gp = svgEl("g", null, svg);
+  function icon(x, kind, label) {
+    const g = svgEl("g", { transform: `translate(${x},150)` }, svg);
+    if (kind === "r") {
+      svgEl("circle", { r: 36, fill: "#0d1628", stroke: "#67e8f9", "stroke-opacity": .8, "stroke-width": 2.2 }, g);
+      svgEl("path", { d: "M-16 -6 H12 M6 -12 L12 -6 L6 0 M16 6 H-12 M-6 0 L-12 6 L-6 12", stroke: "#cfefff", "stroke-width": 2.6, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+    } else if (kind === "user") {
+      svgEl("rect", { x: -34, y: -26, width: 68, height: 44, rx: 6, fill: "#0d1628", stroke: "#7dd3fc", "stroke-opacity": .7, "stroke-width": 2 }, g);
+      svgEl("path", { d: "M-44 26 H44", stroke: "#7dd3fc", "stroke-opacity": .7, "stroke-width": 3, "stroke-linecap": "round" }, g);
+    } else {
+      for (let i = 0; i < 3; i++) svgEl("rect", { x: -28, y: -34 + i * 23, width: 56, height: 19, rx: 4, fill: "#0d1628", stroke: "#a78bfa", "stroke-opacity": .8, "stroke-width": 2 }, g);
+    }
+    const t = svgEl("text", { y: 70, "text-anchor": "middle", fill: "#aab5c8", "font-size": 19, "font-family": "Segoe UI,sans-serif" }, g); t.textContent = label;
+  }
+  icon(P.a.x, "user", "User"); icon(P.b.x, "r", "Router A"); icon(P.c.x, "r", "Router B"); icon(P.d.x, "srv", "Service");
+  const status = svgEl("text", { x: 500, y: 52, "text-anchor": "middle", fill: "#34d399", "font-size": 22, "font-weight": 650, "font-family": "Segoe UI,sans-serif" }, svg);
+  const timer = svgEl("text", { x: 500, y: 262, "text-anchor": "middle", fill: "#fb7185", "font-size": 30, "font-weight": 700, "font-family": "Consolas,monospace", opacity: 0 }, svg);
+  let pk = [], t = 0, spawnT = 0, phase = 0; // 0 ok, 1 failed
+  function reset() { pk.forEach(p => p.e.remove()); pk = []; t = 0; spawnT = 0; phase = 0; }
+  function update(dt) {
+    t += dt;
+    const cycle = 9.5, ct = t % cycle;
+    const failed = ct > 3.2 && ct < 8.4;
+    if (failed !== !!phase) { phase = failed ? 1 : 0; }
+    cutMark.setAttribute("opacity", failed ? 1 : 0);
+    Lm.setAttribute("stroke", failed ? "rgba(251,113,133,.85)" : "rgba(148,163,184,.35)");
+    Lm.setAttribute("stroke-dasharray", failed ? "14 10" : "");
+    status.textContent = failed ? "Link failure: service interrupted" : "Service running normally";
+    status.setAttribute("fill", failed ? "#fb7185" : "#34d399");
+    timer.setAttribute("opacity", failed ? 1 : 0);
+    if (failed) timer.textContent = "outage " + (ct - 3.2).toFixed(1) + " s";
+    spawnT -= dt;
+    if (spawnT <= 0) { spawnT = .42; const g = svgEl("g", null, gp); svgEl("circle", { r: 15, fill: "url(#pg2)" }, g); svgEl("circle", { r: 6, fill: "#ecfeff" }, g); pk.push({ x: P.a.x, e: g }); }
+    for (const p of pk) {
+      p.x += 260 * dt;
+      if (failed && p.x >= 470 && !p.dead) {
+        p.dead = true; p.e.remove();
+        const fx = svgEl("g", { transform: `translate(470,150)` }, svg);
+        svgEl("circle", { r: 18, fill: "url(#rg2)" }, fx);
+        fx.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700 }).onfinish = () => fx.remove();
+      }
+      if (!p.dead) p.e.setAttribute("transform", `translate(${p.x},150)`);
+      if (p.x > P.d.x) { p.dead = true; p.e.remove(); }
+    }
+    pk = pk.filter(p => !p.dead);
+  }
+  return { update, reset };
+})();
+
+/* =====================================================================
+   Section 3 - Build/Test/Measure/Recover cycle
+   ===================================================================== */
+const Flow = (() => {
+  const steps = $$("#flow .step"), bar = $("#flow .track i");
+  let t = 0, idx = -1;
+  function reset() { t = 0; idx = -1; steps.forEach(s => s.classList.remove("on", "done")); bar.style.width = "0"; }
+  function update(dt) {
+    t += dt;
+    const i = Math.floor((t - .6) / 1.7) % 5;
+    if (t < .6 || i === idx) return;
+    idx = i;
+    steps.forEach((s, k) => { s.classList.toggle("on", k === i); s.classList.toggle("done", k < i); });
+    bar.style.width = i >= 4 ? "100%" : (i / 3 * 100) + "%";
+    if (i === 4) steps.forEach(s => { s.classList.remove("on"); s.classList.add("done"); });
+  }
+  return { update, reset };
+})();
+
+/* =====================================================================
+   Section 4 - topology with primary/backup paths
+   ===================================================================== */
+const Topo = (() => {
+  const topo = buildTopo($("#topoSvg"));
+  const pl = makePacketLayer(topo);
+  let hl = "primary", t = 0, spawnT = 0;
+  function setHL(which) {
+    hl = which;
+    topo.prim.setAttribute("opacity", which === "primary" ? .55 : .12);
+    topo.back.setAttribute("opacity", which === "backup" ? .95 : .55);
+    $$("#s4 .lg").forEach(e => e.classList.toggle("dim", e.dataset.path !== which));
+  }
+  $$("#s4 .lg").forEach(e => e.addEventListener("click", () => setHL(e.dataset.path)));
+  function route(p, at) {
+    if (at === "pc2") return "done";
+    if (p.alt) return { pc1: "r2", r2: "r1", r1: "r3", r3: "pc2" }[at];
+    return { pc1: "r2", r2: "r3", r3: "pc2" }[at];
+  }
+  function reset() { pl.clear(); t = 0; spawnT = .4; setHL("primary"); }
+  function update(dt) {
+    t += dt; spawnT -= dt;
+    if (spawnT <= 0) { spawnT = hl === "backup" ? .55 : .42; pl.spawn("pc1", "r2", { speed: 330, alt: hl === "backup", onHop: route, onDone: () => flash(topo, "pc2", hl === "backup" ? "url(#pGlowB)" : "url(#pGlow)") }); }
+    pl.update(dt);
+  }
+  return { update, reset };
+})();
+
+/* =====================================================================
+   Section 5 - technology pipeline highlight
+   ===================================================================== */
+const Pipe = (() => {
+  const items = $$("#pipe .tech"); let t = 0, idx = -1;
+  function reset() { t = 0; idx = -1; items.forEach(i => i.classList.remove("on")); }
+  function update(dt) { t += dt; const i = Math.floor(t / 1.9) % items.length; if (i !== idx) { idx = i; items.forEach((e, k) => e.classList.toggle("on", k === i)); } }
+  return { update, reset };
+})();
+
+/* =====================================================================
+   Section 6 - interactive failure experiment (simulation + live)
+   ===================================================================== */
+const Exp = (() => {
+  const topo = buildTopo($("#expSvg"));
+  const pl = makePacketLayer(topo);
+  const L = topo.links["r2-r3"];
+  // interface status dots at both ends of R2-R3
+  const ifd = [0.2, 0.8].map(f => svgEl("circle", { cx: L.A.x + (L.B.x - L.A.x) * f, cy: L.A.y, r: 7, fill: "#34d399" }, topo.gOver));
+  const ifTxt = svgEl("text", { x: 500, y: 386, "text-anchor": "middle", "font-size": 15, fill: "#34d399", "font-family": "Segoe UI,sans-serif", "font-weight": 600 }, topo.gOver);
+  ifTxt.textContent = "interfaces UP";
+  const cutMark = svgEl("g", { transform: `translate(500,410)`, opacity: 0 }, topo.gFx.parentNode);
+  svgEl("circle", { r: 26, fill: "url(#redGlow)" }, cutMark);
+  svgEl("path", { d: "M-10 -10 L10 10 M10 -10 L-10 10", stroke: "#fecdd3", "stroke-width": 3.5, "stroke-linecap": "round" }, cutMark);
+  const lossTag = svgEl("g", { transform: "translate(500,482)", opacity: 0 }, topo.gFx.parentNode);
+  svgEl("rect", { x: -92, y: -15, width: 184, height: 30, rx: 15, fill: "rgba(251,191,36,.14)", stroke: "rgba(251,191,36,.6)" }, lossTag);
+  const lossTxt = svgEl("text", { y: 6, "text-anchor": "middle", fill: "#fde68a", "font-size": 15, "font-weight": 650, "font-family": "Segoe UI,sans-serif" }, lossTag); lossTxt.textContent = "100% packet loss";
+
+  const ui = { status: $("#kStatus"), path: $("#kPath"), loss: $("#kLoss"), outage: $("#kOutage"), rec: $("#kRecovery"), banner: $("#expBanner"),
+    tVal: $("#tVal"), tFill: $("#tFill"), tBar: $("#tBar"), tMsg: $("#tMsg"), start: $("#bStart"), cut: $("#bCut"), restore: $("#bRestore"), reset: $("#bReset"),
+    seg: $$("#ftype button"), toggle: $("#liveToggle"), liveLbl: $("#liveLbl"), src: $("#srcNote"), mode: $("#mode") };
+
+  /* ---------- simulation model (values derived from configuration, labelled SIMULATED) ---------- */
+  const M = { probeMs: 20, helloS: 1, deadS: 4, physFibS: 0.018, spfFibS: 0.09, physAdjS: 1.1, silentAdjS: 0.96, helloTravel: 340 /*px/s*/ };
+  let S;
+  function fresh() {
+    return { now: 0, traffic: false, failMode: "link", link: "up", fib: "r3", adj: true, lastHello: 0, events: [], probeAcc: 0,
+      sent: 0, lost: 0, outStart: null, outMs: null, outOpen: false, phase: "idle", recovery: null, cutAt: null, restoreAt: null,
+      spawnT: 0, helloT: 0.5, detectAt: null, rerouteAt: null };
+  }
+  S = fresh();
+  let failMode = "link";
+  let live = false, liveData = null, bridge = { ready: false };
+
+  function at(dtFromNow, fn) { S.events.push({ t: S.now + dtFromNow, fn }); S.events.sort((a, b) => a.t - b.t); }
+  const pathOK = () => S.fib === "r1" || (S.fib === "r3" && S.link === "up");
+  function probe(t) {
+    S.sent++;
+    if (pathOK()) { if (S.outOpen) { S.outOpen = false; S.outMs = (t - S.outStart) * 1000; } }
+    else { S.lost++; if (!S.outOpen) { S.outOpen = true; S.outStart = t; } }
+  }
+  function simStep(dt) {
+    const end = S.now + dt;
+    while (true) {
+      const nextProbe = S.traffic ? S.now + (M.probeMs / 1000 - S.probeAcc) : Infinity;
+      const nextEv = S.events.length ? S.events[0].t : Infinity;
+      const nxt = Math.min(nextProbe, nextEv);
+      if (nxt > end) { if (S.traffic) S.probeAcc += end - S.now; S.now = end; break; }
+      if (S.traffic) S.probeAcc += nxt - S.now;
+      S.now = nxt;
+      if (nextEv <= nextProbe) { S.events.shift().fn(); }
+      else { S.probeAcc = 0; probe(S.now); }
+    }
+    // OSPF dead timer driven by visual Hellos arriving at R2
+    if (S.adj && S.now - S.lastHello >= M.deadS && S.link !== "down") {
+      S.adj = false; S.detectAt = S.now; S.phase = "detected";
+      at(M.spfFibS, () => { S.fib = "r1"; S.rerouteAt = S.now; S.phase = "rerouted"; });
+    }
+  }
+  function simRoute(p, atNode) {
+    if (atNode === "pc2") return "done";
+    if (atNode === "pc1") return "r2";
+    if (atNode === "r2") return S.fib;     // forwarding decision taken at R2 from its current FIB
+    if (atNode === "r1") return "r3";
+    if (atNode === "r3") return "pc2";
+    return null;
+  }
+  function simLinkCheck(p) {
+    const onR23 = (p.from === "r2" && p.to === "r3") || (p.from === "r3" && p.to === "r2");
+    if (!onR23) return "ok";
+    if (S.link === "down") return "drop";
+    if (S.link === "silent") return "dropMid";
+    return "ok";
+  }
+  function helloArrive(p, atNode) { if (atNode === "r2" && S.link === "up" && S.adj !== null) S.lastHello = S.now; if (atNode === "r2" && S.restoring) S.helloSeen = true; return "done"; }
+
+  /* ---------- actions ---------- */
+  function startTraffic() {
+    if (live) return liveOp("ping/start", "Start Traffic");
+    if (S.traffic) return;
+    S.traffic = true; S.phase = S.link === "up" && S.fib === "r3" ? "normal" : S.phase; S.spawnT = 0; render();
+  }
+  function cut() {
+    if (live) return liveOp("link/cut?mode=" + failMode, "Cut Link");
+    if (S.link !== "up") return;
+    S.failMode = failMode; S.cutAt = S.now; S.recovery = null; S.outMs = null; S.detectAt = null; S.rerouteAt = null;
+    S.lost = 0; S.sent = 0;                   // count loss for this failure only
+    if (failMode === "link") {
+      S.link = "down"; S.phase = "down";
+      // carrier loss: the router sees the interface go down at once; no Dead timer needed
+      S.adj = false; S.detectAt = S.now; S.fib = null;
+      at(M.physFibS, () => { S.fib = "r1"; S.rerouteAt = S.now; S.phase = "rerouted"; });
+    } else {
+      S.link = "silent"; S.phase = "silent";
+    }
+    render();
+  }
+  function restore() {
+    if (live) return liveOp("link/restore", "Restore Link");
+    if (S.link === "up") return;
+    const was = S.link; S.link = "up"; S.restoreAt = S.now; S.phase = "restoring"; S.restoring = true;
+    S.lastHello = S.now;
+    at(was === "down" ? M.physAdjS : M.silentAdjS, () => {
+      S.adj = true; S.restoring = false;
+      at(0.05, () => { S.fib = "r3"; S.phase = "restored"; S.recovery = "back"; });
+    });
+    render();
+  }
+  function reset(silentToast) {
+    if (live) return liveOp("reset", "Reset Demo");
+    pl.clear(); S = fresh(); render(true);
+    if (!silentToast) toast("Demo reset to the initial state");
+  }
+
+  /* ---------- live mode (through the START SHIVA local bridge) ---------- */
+  async function liveOp(path, label) {
+    try {
+      setBusy(true);
+      const r = await fetch("/bridge/" + path, { method: "POST", headers: { "X-SHIVA-Bridge": "1" } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) toast(label + ": " + (j.detail || j.error || ("HTTP " + r.status)), 5200);
+      else toast(label + ": " + (j.message || "done"));
+    } catch (e) { toast(label + ": live lab not reachable", 5000); }
+    finally { setBusy(false); }
+  }
+  let busy = false;
+  function setBusy(b) { busy = b; render(); }
+  async function pollBridge() {
+    if (!/^https?:/.test(location.protocol)) return;
+    try {
+      const r = await fetch("/bridge/status", { cache: "no-store" });
+      bridge = await r.json();
+    } catch (e) { bridge = { ready: false, message: "bridge not reachable" }; }
+    if (live && !bridge.ready) { setLive(false); toast("Live lab connection lost. Switched to OFFLINE SIMULATION.", 5000); }
+    ui.toggle.disabled = !bridge.ready && !live;
+    ui.liveLbl.textContent = bridge.ready ? (live ? "Live lab: connected" : "Live lab: available - switch on to use it") : ("Live lab: " + (bridge.message || "not connected"));
+  }
+  async function pollLive() {
+    if (!live) return;
+    try {
+      const r = await fetch("/bridge/live", { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      liveData = await r.json(); liveData._t = Date.now();
+    } catch (e) { liveData = null; }
+  }
+  function setLive(on) {
+    live = on; liveData = null; pl.clear();
+    ui.toggle.classList.toggle("on", on);
+    ui.mode.classList.toggle("live", on);
+    ui.mode.querySelector("span").textContent = on ? "LIVE LAB" : "OFFLINE SIMULATION";
+    ui.src.textContent = on
+      ? "Live lab: status, path, loss and timings come from the real lab backend (router FIBs, OSPF state, 100 ms ICMP probes). Single live demo values, not research medians."
+      : "Offline simulation: behaviour follows the configured timers (Hello 1 s, Dead 4 s). Values shown here are simulated, not measurements.";
+    if (!on) { S = fresh(); }
+    render(true);
+  }
+  ui.toggle.addEventListener("click", () => { if (!ui.toggle.disabled) setLive(!live); });
+
+  // live view-model from /bridge/live  {state, ops}
+  function liveVM() {
+    const d = liveData;
+    if (!d || !d.state || Date.now() - d._t > 6000) return null;
+    const st = d.state, ops = d.ops || {}, ping = ops.ping || {}, m = ops.measurement || null, ls = ops.link_state || {};
+    const l = (st.links || {})["r2-r3"] || {};
+    const fwd = st.path && st.path.forward;
+    const nodes = fwd && fwd.complete ? fwd.nodes : null;
+    const outs = ping.outages || [];
+    const lastOut = outs.length ? outs[outs.length - 1] : null;
+    return { lab: st.lab || {}, linkStatus: l.status || "unknown", cut: !!ls.cut, cutMode: ls.mode, path: nodes, ping, m, lastOut,
+             inOutage: ping.in_outage_since, busy: ops.current ? ops.current.name : null, stale: !st.ok };
+  }
+
+  /* ---------- rendering ---------- */
+  const PATHTXT = { r3: "PC1 → R2 → R3 → PC2", r1: "PC1 → R2 → R1 → R3 → PC2" };
+  function pill(cls, txt) { return `<span class="pill ${cls}"><i></i>${txt}</span>`; }
+  function render(force) {
+    if (live) return renderLive();
+    const physical = S.failMode === "link";
+    // link visuals
+    const st = S.link;
+    L.line.setAttribute("stroke", st === "down" ? "rgba(251,113,133,.9)" : st === "silent" ? "rgba(251,191,36,.9)" : (S.fib === "r3" ? "rgba(34,211,238,.85)" : "rgba(148,163,184,.32)"));
+    L.line.setAttribute("stroke-dasharray", st === "down" ? "4 14" : "");
+    L.glow.setAttribute("opacity", st === "up" && S.fib === "r3" && S.traffic ? .35 : 0);
+    L.glow.setAttribute("stroke", "#22d3ee");
+    cutMark.setAttribute("opacity", st === "down" ? 1 : 0);
+    lossTag.setAttribute("opacity", st === "silent" ? 1 : 0);
+    lossTxt.textContent = "100% packet loss";
+    const ifUp = st !== "down";
+    ifd.forEach(d => d.setAttribute("fill", ifUp ? "#34d399" : "#fb7185"));
+    ifTxt.setAttribute("fill", ifUp ? "#34d399" : "#fb7185");
+    ifTxt.textContent = ifUp ? "interfaces UP" : "interface DOWN";
+    const onBackup = S.fib === "r1";
+    for (const k of ["r1-r2", "r1-r3"]) {
+      topo.links[k].line.setAttribute("stroke", onBackup ? "rgba(167,139,250,.9)" : "rgba(148,163,184,.32)");
+      topo.links[k].glow.setAttribute("stroke", "#a78bfa");
+      topo.links[k].glow.setAttribute("opacity", onBackup && S.traffic ? .35 : 0);
+    }
+    for (const k of ["pc1-r2", "pc2-r3"]) { topo.links[k].line.setAttribute("stroke", S.traffic ? "rgba(34,211,238,.6)" : "rgba(148,163,184,.32)"); }
+    // panel
+    let status, banner;
+    const ph = S.phase;
+    if (!S.traffic && ph === "idle") { status = pill("c-idle", "Idle"); banner = "Press <b>Start Traffic</b>"; }
+    else if (ph === "normal" || ph === "idle") { status = pill("c-ok", "Normal"); banner = "<span class='c-ok'>Normal operation</span> · primary path"; }
+    else if (ph === "down") { status = pill("c-bad", "Link down"); banner = "<span class='c-bad'>Physical failure</span> · rerouting"; }
+    else if (ph === "silent") { status = pill("c-bad", "Silent failure"); banner = "<span class='c-bad'>Silent failure</span> · interfaces UP, traffic lost"; }
+    else if (ph === "detected") { status = pill("c-warn", "Failure detected"); banner = "<span class='c-warn'>OSPF declared R3 down</span> · computing new path"; }
+    else if (ph === "rerouted") { status = pill("c-alt", "Backup path"); banner = "<span class='c-alt'>Traffic rerouted via R1</span>"; }
+    else if (ph === "restoring") { status = pill("c-warn", "Restoring"); banner = "<span class='c-warn'>Link restored</span> · waiting for OSPF adjacency"; }
+    else if (ph === "restored") { status = pill("c-ok", "Restored"); banner = "<span class='c-ok'>Primary path restored</span>"; }
+    ui.status.innerHTML = status; ui.banner.innerHTML = banner;
+    ui.path.textContent = S.fib ? PATHTXT[S.fib] : "none - traffic lost";
+    ui.path.className = "mono " + (S.fib === "r1" ? "c-alt" : !S.fib || (S.fib === "r3" && S.link !== "up") ? "c-bad" : "");
+    if (S.fib === "r3" && S.link === "silent") ui.path.textContent = "PC1 → R2 → R3 ✕ packets lost";
+    ui.loss.textContent = S.traffic || S.lost ? `${S.lost} probe${S.lost === 1 ? "" : "s"} lost` + (S.sent ? ` of ${S.sent}` : "") : "0 probes";
+    ui.loss.className = S.lost ? "c-bad" : "";
+    const outNow = S.outOpen ? (S.now - S.outStart) * 1000 : S.outMs;
+    ui.outage.textContent = outNow == null ? "—" : fmtMs(outNow) + (S.outOpen ? " …" : "");
+    ui.outage.className = S.outOpen ? "c-bad" : outNow != null ? "c-warn" : "";
+    let rec = "—", rc = "c-idle";
+    if (ph === "down") { rec = "Carrier loss seen at once"; rc = "c-warn"; }
+    else if (ph === "silent") { rec = "Waiting for Dead timer…"; rc = "c-bad"; }
+    else if (ph === "detected") { rec = `Detected after ${fmtMs((S.detectAt - S.cutAt) * 1000)}`; rc = "c-warn"; }
+    else if (ph === "rerouted" && S.cutAt != null) { rec = `Recovered via R1 in ${fmtMs((S.rerouteAt - S.cutAt) * 1000)}`; rc = "c-alt"; }
+    else if (ph === "restoring") { rec = "Re-forming adjacency…"; rc = "c-warn"; }
+    else if (ph === "restored") { rec = "Primary path is back"; rc = "c-ok"; }
+    else if (S.traffic) { rec = "Healthy"; rc = "c-ok"; }
+    ui.rec.textContent = rec; ui.rec.className = rc;
+    // timer
+    if (S.failMode === "link" && (ph === "down" || (ph === "rerouted" && S.link === "down"))) {
+      ui.tVal.textContent = "not needed"; ui.tFill.style.width = "0%"; ui.tBar.classList.remove("low");
+      ui.tMsg.textContent = "Physical failure: the interface went down, so R2 reacted at once.";
+    } else if (S.link === "silent" && S.adj) {
+      const left = Math.max(0, M.deadS - (S.now - S.lastHello));
+      ui.tVal.textContent = left.toFixed(1) + " s"; ui.tFill.style.width = (left / M.deadS * 100) + "%"; ui.tBar.classList.toggle("low", left < 1.5);
+      ui.tMsg.textContent = "Hellos are lost too. R2 still thinks R3 is alive until this reaches 0.";
+    } else if (!S.adj && S.link === "silent") {
+      ui.tVal.textContent = "expired"; ui.tFill.style.width = "0%"; ui.tBar.classList.add("low");
+      ui.tMsg.textContent = `Dead timer expired ${fmtMs((S.detectAt - S.cutAt) * 1000)} after the cut → R3 declared down → reroute via R1.`;
+    } else {
+      const left = S.adj ? Math.max(0, M.deadS - (S.now - S.lastHello)) : M.deadS;
+      ui.tVal.textContent = left.toFixed(1) + " s"; ui.tFill.style.width = (left / M.deadS * 100) + "%"; ui.tBar.classList.remove("low");
+      ui.tMsg.textContent = S.restoring ? "Link back: Hellos pass again, adjacency is re-forming." : "Reset by every Hello from R3 (purple dots, sent every 1 s).";
+    }
+    // buttons
+    ui.start.disabled = S.traffic; ui.start.lastChild.textContent = S.traffic ? "Traffic running" : "Start Traffic";
+    ui.cut.disabled = S.link !== "up" || S.phase === "restoring" || !S.traffic;
+    ui.restore.disabled = S.link === "up";
+    ui.seg.forEach(b => b.disabled = S.link !== "up");
+  }
+
+  function renderLive() {
+    const v = liveVM();
+    const unknown = !v || v.stale;
+    const ls = unknown ? "unknown" : v.linkStatus;
+    L.line.setAttribute("stroke", ls === "down" ? "rgba(251,113,133,.9)" : ls === "degraded" ? "rgba(251,191,36,.9)" : ls === "up" ? "rgba(34,211,238,.85)" : "rgba(148,163,184,.25)");
+    L.line.setAttribute("stroke-dasharray", ls === "down" ? "4 14" : ls === "unknown" ? "3 9" : "");
+    cutMark.setAttribute("opacity", ls === "down" ? 1 : 0);
+    lossTag.setAttribute("opacity", ls === "degraded" ? 1 : 0);
+    lossTxt.textContent = "100% loss (tc netem)";
+    const ifUp = ls !== "down";
+    ifd.forEach(d => d.setAttribute("fill", unknown ? "#56627a" : ifUp ? "#34d399" : "#fb7185"));
+    ifTxt.setAttribute("fill", unknown ? "#8d99b0" : ifUp ? "#34d399" : "#fb7185");
+    ifTxt.textContent = unknown ? "state unknown" : ifUp ? "interfaces UP" : "interface DOWN";
+    const p = v && v.path ? v.path : null;
+    const viaR1 = p && p.includes("r1");
+    for (const k of ["r1-r2", "r1-r3"]) topo.links[k].line.setAttribute("stroke", viaR1 ? "rgba(167,139,250,.9)" : "rgba(148,163,184,.32)");
+    L.glow.setAttribute("opacity", 0);
+    if (unknown) {
+      ui.status.innerHTML = pill("c-idle", "Unknown"); ui.banner.innerHTML = "<span class='c-warn'>Waiting for live data…</span>";
+      ui.path.textContent = "unknown"; ui.loss.textContent = "—"; ui.outage.textContent = "—"; ui.rec.textContent = "No fresh data from the lab"; ui.rec.className = "c-idle";
+    } else {
+      const ping = v.ping || {};
+      const lab = v.lab.status || "UNKNOWN";
+      let status, banner;
+      if (lab !== "RUNNING") { status = pill("c-bad", "Lab " + lab); banner = "<span class='c-bad'>Lab is " + lab + "</span> · use Start Project in START SHIVA"; }
+      else if (ls === "down") { status = pill("c-bad", "Link down"); banner = "<span class='c-bad'>Physical failure (live)</span>"; }
+      else if (ls === "degraded") { status = pill(viaR1 ? "c-alt" : "c-bad", viaR1 ? "Backup path" : "Silent failure"); banner = viaR1 ? "<span class='c-alt'>Rerouted via R1 (live)</span>" : "<span class='c-bad'>Silent failure (live)</span> · waiting for OSPF"; }
+      else if (viaR1) { status = pill("c-alt", "Backup path"); banner = "<span class='c-alt'>Traffic on backup path (live)</span>"; }
+      else { status = pill("c-ok", "Normal"); banner = ping.running ? "<span class='c-ok'>Live traffic on primary path</span>" : "Live lab ready · press <b>Start Traffic</b>"; }
+      if (ls === "down" && viaR1) { status = pill("c-alt", "Backup path"); banner = "<span class='c-alt'>Rerouted via R1 (live)</span>"; }
+      ui.status.innerHTML = status; ui.banner.innerHTML = banner + (v.busy ? " · <span class='muted'>" + v.busy + "…</span>" : "");
+      ui.path.textContent = p ? p.map(n => n.toUpperCase()).join(" → ") : "incomplete (no route)";
+      ui.path.className = "mono " + (viaR1 ? "c-alt" : p ? "" : "c-bad");
+      if (!viaR1 && ls === "degraded") { ui.path.textContent = "PC1 → R2 → R3 ✕ packets lost"; ui.path.className = "mono c-bad"; }
+      if (!viaR1 && ls === "down") { ui.path.textContent = "PC1 → R2 ✕ rerouting"; ui.path.className = "mono c-bad"; }
+      ui.loss.textContent = ping.sent ? `${ping.lost} of ${ping.sent} probes` : (ping.running ? "0 probes" : "traffic off");
+      ui.loss.className = ping.lost ? "c-bad" : "";
+      const o = v.inOutage ? (Date.now() / 1000 - v.inOutage) * 1000 : (v.lastOut && v.lastOut.duration_ms != null ? v.lastOut.duration_ms : null);
+      ui.outage.textContent = o == null ? "—" : fmtMs(o) + (v.inOutage ? " …" : "");
+      ui.outage.className = v.inOutage ? "c-bad" : o != null ? "c-warn" : "";
+      const m = v.m;
+      let rec = ping.running ? "Healthy" : "—", rc = ping.running ? "c-ok" : "c-idle";
+      if (m && m.mode) {
+        const parts = [];
+        if (m.ospf_detection_ms != null) parts.push("OSPF " + fmtMs(m.ospf_detection_ms));
+        if (m.routing_convergence_ms != null) parts.push("FIB " + fmtMs(m.routing_convergence_ms));
+        if (m.route_return_ms != null) parts.push("back " + fmtMs(m.route_return_ms));
+        if (parts.length) { rec = parts.join(" · "); rc = "c-alt"; }
+        else if (v.cut) { rec = "Measuring…"; rc = "c-warn"; }
+      }
+      ui.rec.textContent = rec; ui.rec.className = rc;
+    }
+    // timer in live mode: real elapsed time since the cut
+    const m = v && v.m, cutTs = m && m.timestamps ? m.timestamps.cut : null;
+    if (v && v.cut && v.cutMode === "silent" && cutTs && !(m.ospf_detection_ms != null)) {
+      const el = Date.now() / 1000 - cutTs, left = Math.max(0, 4 - el);
+      ui.tVal.textContent = el.toFixed(1) + " s"; ui.tFill.style.width = (left / 4 * 100) + "%"; ui.tBar.classList.toggle("low", left < 1.5);
+      ui.tMsg.textContent = "Live: time since the cut. OSPF must wait for the 4 s Dead timer.";
+    } else if (m && m.ospf_detection_ms != null && v.cut) {
+      ui.tVal.textContent = fmtMs(m.ospf_detection_ms); ui.tFill.style.width = "0%"; ui.tBar.classList.add("low");
+      ui.tMsg.textContent = "Live: R2 lost the OSPF adjacency with R3 this long after the cut (polled, upper bound).";
+    } else {
+      ui.tVal.textContent = "4.0 s"; ui.tFill.style.width = "100%"; ui.tBar.classList.remove("low");
+      ui.tMsg.textContent = "Live: configured Dead interval 4 s, Hello 1 s.";
+    }
+    const running = v && v.ping && v.ping.running;
+    ui.start.disabled = busy || !v || running; ui.start.lastChild.textContent = running ? "Traffic running" : "Start Traffic";
+    ui.cut.disabled = busy || !v || v.cut || ls !== "up";
+    ui.restore.disabled = busy || !v || !v.cut;
+    ui.reset.disabled = busy;
+    ui.seg.forEach(b => b.disabled = busy || (v && v.cut));
+  }
+
+  ui.seg.forEach(b => b.addEventListener("click", () => { if (b.disabled) return; failMode = b.dataset.mode; ui.seg.forEach(x => x.classList.toggle("on", x === b)); }));
+  ui.start.addEventListener("click", startTraffic);
+  ui.cut.addEventListener("click", cut);
+  ui.restore.addEventListener("click", restore);
+  ui.reset.addEventListener("click", () => reset());
+
+  /* ---------- frame update ---------- */
+  let lastRender = 0;
+  function update(dt) {
+    if (live) {
+      const v = liveVM();
+      // visual packets follow the real FIB path while the live ping runs
+      if (v && v.ping && v.ping.running && v.path !== undefined) {
+        S.spawnT -= dt;
+        if (S.spawnT <= 0) {
+          S.spawnT = .3;
+          const path = v.path || ["pc1", "r2", "r3", "pc2"];
+          const viaR1 = path.includes("r1");
+          pl.spawn("pc1", "r2", { speed: 340, alt: viaR1, onHop: (pk, n) => { if (n === "pc2") return "done"; const i = path.indexOf(n); return i >= 0 && i < path.length - 1 ? path[i + 1] : "drop"; }, onDone: () => flash(topo, "pc2", viaR1 ? "url(#pGlowB)" : "url(#pGlow)") });
+        }
+      }
+      pl.update(dt, (pk) => {
+        const on = (pk.from === "r2" && pk.to === "r3");
+        if (!on || !v) return "ok";
+        if (v.linkStatus === "down") return "drop";
+        if (v.inOutage) return "dropMid";
+        return "ok";
+      });
+    } else {
+      simStep(dt);
+      if (S.traffic) {
+        S.spawnT -= dt;
+        if (S.spawnT <= 0) { S.spawnT = .3; pl.spawn("pc1", "r2", { speed: 340, alt: false, onHop: (pk, n) => { const nx = simRoute(pk, n); if (n === "r2" && nx === "r1") pk.g.querySelector("circle").setAttribute("fill", "url(#pGlowB)"); return nx; }, onDone: () => flash(topo, "pc2", S.fib === "r1" ? "url(#pGlowB)" : "url(#pGlow)") }); }
+      }
+      // OSPF Hellos on R2-R3, both directions, every 1 s (purple dots)
+      S.helloT -= dt;
+      if (S.helloT <= 0) {
+        S.helloT = M.helloS;
+        if (S.link !== "down") {
+          pl.spawn("r3", "r2", { hello: true, speed: M.helloTravel, onHop: helloArrive });
+          pl.spawn("r2", "r3", { hello: true, speed: M.helloTravel, onHop: () => "done" });
+        }
+      }
+      pl.update(dt, simLinkCheck);
+    }
+    lastRender += dt;
+    if (lastRender > .08) { lastRender = 0; render(); }
+  }
+  function enter() { if (!live) { if (!S.traffic && S.phase === "idle") reset(true); } render(true); }
+  setInterval(pollBridge, 2500); pollBridge();
+  setInterval(pollLive, 600);
+  // initial hello timestamp so the timer starts full
+  S.lastHello = 0;
+  return { update, enter, render };
+})();
+
+/* =====================================================================
+   Section 7 - results charts (recorded research measurements only)
+   Source: failover-runs-all.csv / failover-stats.json (17 runs)
+   ===================================================================== */
+const DATA = {
+  physical: { n: 12, outage: 20.0, detect: 132.3, fib: 112.0, lostMed: 1,
+    runs: [["20261127-130840",20],["20261127-131024",20],["20261127-131128",20],["20261127-131218",20],["20261127-131308",20],["20261127-131659",38.2],["20261127-131917",20],["20261127-222504",20],["20261128-110810",20],["20261128-112931",20],["20261128-151224",20],["20261201-121955",37.1]] },
+  silent: { n: 5, outage: 3502.8, detect: 3592.5, fib: 3582.4, lostMed: 175,
+    runs: [["20261127-131415",3899.5],["20261127-132012",3280.1],["20261127-132349",3302.5],["20261127-222641",3638.9],["20261201-121859",3502.8]] }
+};
+const Results = (() => {
+  const bar = $("#barSvg"), strip = $("#stripSvg");
+  const X0 = 190, X1 = 740, MAX = 4000, sx = v => X0 + (X1 - X0) * v / MAX;
+  const rows = [["Outage", "outage", ""], ["Failure detection*", "detect", "OSPF neighbour lost"], ["Route switch*", "fib", "R2 routing table changed"]];
+  bar.innerHTML = "";
+  for (let g = 0; g <= 4; g++) {
+    const x = sx(g * 1000);
+    svgEl("line", { x1: x, y1: 8, x2: x, y2: 178, stroke: "rgba(148,163,184,.12)" }, bar);
+    svgEl("text", { x, y: 194, "text-anchor": "middle", fill: "#56627a", "font-size": 12, "font-family": "Segoe UI,sans-serif" }, bar).textContent = g === 0 ? "0" : g + " s";
+  }
+  const bars = [];
+  rows.forEach(([label, key, sub], i) => {
+    const y = 14 + i * 56;
+    svgEl("text", { x: 0, y: y + 17, fill: "#dfe6f2", "font-size": 15, "font-weight": 600, "font-family": "Segoe UI,sans-serif" }, bar).textContent = label;
+    if (sub) svgEl("text", { x: 0, y: y + 35, fill: "#56627a", "font-size": 12, "font-family": "Segoe UI,sans-serif" }, bar).textContent = sub;
+    [["physical", "#22d3ee", 0], ["silent", "#a78bfa", 22]].forEach(([mode, col, dy]) => {
+      const v = DATA[mode][key], w = Math.max(3, sx(v) - X0);
+      const r = svgEl("rect", { x: X0, y: y + dy, width: 0, height: 16, rx: 3, fill: col, opacity: .9 }, bar);
+      const t = svgEl("text", { x: X0 + 8, y: y + dy + 13, fill: col, "font-size": 13, "font-weight": 650, "font-family": "Segoe UI,sans-serif", opacity: 0 }, bar);
+      t.textContent = (key === "outage" ? "" : "≤ ") + v.toFixed(1) + " ms";
+      bars.push({ r, t, w });
+    });
+  });
+  // strip chart
+  strip.innerHTML = "";
+  const S0 = 110, S1 = 740, SM = 4500, ssx = v => S0 + (S1 - S0) * v / SM;
+  svgEl("rect", { x: ssx(3000), y: 4, width: ssx(4000) - ssx(3000), height: 86, fill: "rgba(167,139,250,.10)", stroke: "rgba(167,139,250,.35)", "stroke-dasharray": "4 5" }, strip);
+  svgEl("text", { x: (ssx(3000) + ssx(4000)) / 2, y: 18, "text-anchor": "middle", fill: "#a78bfa", "font-size": 11, "font-family": "Segoe UI,sans-serif" }, strip).textContent = "3–4 s window";
+  for (let g = 0; g <= 4; g++) svgEl("text", { x: ssx(g * 1000), y: 112, "text-anchor": "middle", fill: "#56627a", "font-size": 12, "font-family": "Segoe UI,sans-serif" }, strip).textContent = g === 0 ? "0" : g + " s";
+  svgEl("line", { x1: S0, y1: 96, x2: S1, y2: 96, stroke: "rgba(148,163,184,.2)" }, strip);
+  svgEl("text", { x: 0, y: 39, fill: "#67e8f9", "font-size": 14, "font-weight": 600, "font-family": "Segoe UI,sans-serif" }, strip).textContent = "Physical ×12";
+  svgEl("text", { x: 0, y: 75, fill: "#c4b5fd", "font-size": 14, "font-weight": 600, "font-family": "Segoe UI,sans-serif" }, strip).textContent = "Silent ×5";
+  const dots = [];
+  DATA.physical.runs.forEach(([id, v], i) => { const c = svgEl("circle", { cx: ssx(v), cy: 35 + (i % 3 - 1) * 6, r: 0, fill: "#22d3ee", opacity: .85 }, strip); svgEl("title", null, c).textContent = `${id}-link: ${v} ms`; dots.push(c); });
+  DATA.silent.runs.forEach(([id, v]) => { const c = svgEl("circle", { cx: ssx(v), cy: 71, r: 0, fill: "#a78bfa", opacity: .9 }, strip); svgEl("title", null, c).textContent = `${id}-silent: ${v} ms`; dots.push(c); });
+  let timers = [];
+  function enter() {
+    timers.forEach(clearTimeout); timers = [];
+    bars.forEach((b, i) => { b.r.setAttribute("width", 0); b.t.setAttribute("opacity", 0); timers.push(setTimeout(() => {
+      b.r.animate([{ width: "0px" }, { width: b.w + "px" }], { duration: 1100, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" });
+      b.r.setAttribute("width", b.w);
+      b.t.setAttribute("x", X0 + b.w + 8); b.t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 700, fill: "forwards" }); }, 700 + i * 120)); });
+    dots.forEach((d, i) => { d.setAttribute("r", 0); timers.push(setTimeout(() => { d.animate([{ r: 0 }, { r: 7 }], { duration: 500, easing: "ease-out", fill: "forwards" }); d.setAttribute("r", 7); }, 1100 + i * 60)); });
+    $$("#s7 [data-count]").forEach(el => {
+      const to = +el.dataset.count, dec = +el.dataset.dec, t0 = performance.now() + 500, dur = 1400;
+      (function tick(now) { const k = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }); if (k < 1) requestAnimationFrame(tick); })(performance.now());
+    });
+  }
+  return { enter };
+})();
+
+/* =====================================================================
+   Deck navigation
+   ===================================================================== */
+const slides = $$(".slide");
+const SCENES = { 0: Intro, 1: Problem, 2: Flow, 3: Topo, 4: Pipe, 5: Exp };
+let cur = -1;
+const dots = $("#dots");
+slides.forEach((s, i) => { const d = document.createElement("span"); d.title = s.dataset.title; d.addEventListener("click", () => go(i)); dots.appendChild(d); });
+function go(i) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  if (i === cur) return;
+  slides.forEach((s, k) => { s.classList.toggle("active", k === i); s.classList.toggle("before", k < i); });
+  cur = i;
+  document.body.className = "s" + i;
+  $("#cur").textContent = String(i + 1).padStart(2, "0");
+  $("#progress").style.width = ((i + 1) / slides.length * 100) + "%";
+  $$("#dots span").forEach((d, k) => d.classList.toggle("on", k === i));
+  $("#prev").disabled = i === 0; $("#next").disabled = i === slides.length - 1;
+  BG.set(i === 0 ? 1 : .35);
+  const sc = SCENES[i]; if (sc && sc.reset) sc.reset(); if (sc && sc.enter) sc.enter();
+  if (i === 6) Results.enter();
+  $("#noteTitle").textContent = (i + 1) + " · " + slides[i].dataset.title;
+  $("#noteBody").textContent = NOTES[i];
+  syncPresenter();
+  if (history.replaceState) history.replaceState(null, "", "#" + (i + 1));
+}
+$("#prev").addEventListener("click", () => go(cur - 1));
+$("#next").addEventListener("click", () => go(cur + 1));
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) { (document.documentElement.requestFullscreen ? document.documentElement.requestFullscreen() : Promise.reject()).catch(() => toast("Fullscreen not allowed here - press F11")); }
+  else document.exitFullscreen();
+}
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (k === "ArrowRight" || k === "PageDown" || (k === " " && !(e.target instanceof HTMLButtonElement))) { e.preventDefault(); go(cur + 1); }
+  else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); go(cur - 1); }
+  else if (k === "Home") { e.preventDefault(); go(0); }
+  else if (k === "End") { e.preventDefault(); go(slides.length - 1); }
+  else if (k === "f" || k === "F") toggleFullscreen();
+  else if (k === "n" || k === "N") $("#notes").classList.toggle("show");
+  else if (k === "p" || k === "P") openPresenter();
+  else if (k === "?" || k === "h" || k === "H") $("#help").classList.toggle("show");
+  else if (k === "Escape") { $("#help").classList.remove("show"); $("#notes").classList.remove("show"); }
+});
+$("#help").addEventListener("click", () => $("#help").classList.remove("show"));
+setTimeout(() => { $("#hint").style.opacity = .55; }, 9000);
+
+/* Separate presenter-notes window (for "Extend" display mode) */
+let pw = null;
+function openPresenter() {
+  if (pw && !pw.closed) { pw.focus(); return; }
+  pw = window.open("", "shiva-presenter-notes", "width=620,height=720");
+  if (!pw) { toast("Pop-up blocked. Use N for notes on this screen."); return; }
+  pw.document.open();
+  pw.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>SH!VA presenter notes</title><style>
+  body{margin:0;background:#070b16;color:#e8eef8;font-family:"Segoe UI",Tahoma,sans-serif;padding:22px}
+  .h{display:flex;justify-content:space-between;color:#a78bfa;font-size:13px;letter-spacing:.08em}
+  #t{font-size:22px;font-weight:700;margin:10px 0 2px} #nx{color:#8d99b0;font-size:14px;margin-bottom:14px}
+  #b{direction:rtl;text-align:right;font-size:21px;line-height:1.9;border-top:1px solid #1c2740;padding-top:14px}
+  #clk{font-family:Consolas,monospace;color:#67e8f9;font-size:20px} button{background:#111a2e;color:#e8eef8;border:1px solid #23304a;border-radius:8px;padding:8px 14px;font-size:15px;cursor:pointer;margin-right:6px}
+  </style></head><body><div class="h"><span>PRESENTER NOTES · audience does not see this window in "Extend" mode</span><span id="clk">00:00</span></div>
+  <div id="t"></div><div id="nx"></div><div><button id="pv">◀ Previous</button><button id="nt">Next ▶</button><button id="rs">Reset timer</button></div><div id="b"></div></body></html>`);
+  pw.document.close();
+  const t0 = { v: Date.now() };
+  pw.document.getElementById("pv").onclick = () => go(cur - 1);
+  pw.document.getElementById("nt").onclick = () => go(cur + 1);
+  pw.document.getElementById("rs").onclick = () => { t0.v = Date.now(); };
+  const iv = setInterval(() => { if (!pw || pw.closed) return clearInterval(iv); const s = Math.floor((Date.now() - t0.v) / 1000); pw.document.getElementById("clk").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }, 500);
+  pw.document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "PageDown") go(cur + 1); if (e.key === "ArrowLeft" || e.key === "PageUp") go(cur - 1); });
+  syncPresenter();
+}
+function syncPresenter() {
+  if (!pw || pw.closed) return;
+  const d = pw.document;
+  d.getElementById("t").textContent = (cur + 1) + " / 8 · " + slides[cur].dataset.title;
+  d.getElementById("nx").textContent = cur < slides.length - 1 ? "Next: " + slides[cur + 1].dataset.title : "Last section";
+  d.getElementById("b").textContent = NOTES[cur];
+}
+
+/* Main loop */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  BG.step(reduced ? 0 : dt);
+  const sc = SCENES[cur]; if (sc && sc.update) sc.update(dt);
+  requestAnimationFrame(frame);
+}
+const start = parseInt((location.hash || "#1").slice(1), 10);
+go(isFinite(start) && start >= 1 && start <= slides.length ? start - 1 : 0);
+requestAnimationFrame(frame);
+window.SHIVA = { go, get cur() { return cur; }, Exp };   // used by automated tests only
+</script>
+</body>
+</html>

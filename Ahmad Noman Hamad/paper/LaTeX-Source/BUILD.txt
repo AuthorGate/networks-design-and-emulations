@@ -1,0 +1,11 @@
+Build (TeX Live / TinyTeX with IEEEtran):
+  pdflatex SHIVA_MainArticleLatexFile.tex
+  bibtex   SHIVA_MainArticleLatexFile
+  pdflatex SHIVA_MainArticleLatexFile.tex
+  pdflatex SHIVA_MainArticleLatexFile.tex
+The class options, preamble and section files follow the supervisor's
+"Example Article Latex Template".
+Figures/src/*.tex          TikZ sources (compile inside that folder; shared style: figstyle.tex)
+Figures/src/make_result_figures.py   result charts, drawn from the unchanged run data
+Figures/fig-story-*.png, fig-dash-*.png, fig-results-*.png, fig-terminal-*.png   real screenshots
+Reproduction_Guide.tex is the source of docs/Reproduction-Guide.pdf (same build sequence).

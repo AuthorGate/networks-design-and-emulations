@@ -1,0 +1,10 @@
+
+== Phase 1 - normal operation (before failure) ==
+[ INFO ] before snapshot: r2 -> 172.16.1.0/24 via 10.1.0.10 dev eth2
+[ INFO ] before traceroute pc1->pc2: 172.16.0.2 10.1.0.10 172.16.1.5 
+[ INFO ] event: probe_start
+
+== Phase 2 - failing the R2-R3 link (silent) ==
+[ INFO ] event: link_down
+[ WARN ] cleanup: restoring R2-R3 link
+[ WARN ] cleanup: restoring R2-R3 link

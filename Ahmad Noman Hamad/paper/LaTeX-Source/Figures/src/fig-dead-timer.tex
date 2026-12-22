@@ -1,0 +1,18 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[x=1.33cm]
+\fill[sil!22] (4.9,-.45) rectangle (5.9,1.0);
+\draw[ar] (-.25,0)--(6.3,0) node[below left=1pt and -3pt,font=\tiny,text=mut]{time};
+\foreach \x in {.35,1.35} \draw[prim,-{Latex[length=1.5mm]},line width=1pt] (\x,.65)--(\x,.03);
+\foreach \x in {2.35,3.35,4.35,5.35} \draw[lin!80!mut,densely dotted,-{Latex[length=1.5mm]},line width=.9pt] (\x,.65)--(\x,.03);
+\node[font=\tiny,text=prim] at (.85,.85) {Hellos received}; \node[font=\tiny,text=mut] at (3.0,.85) {Hellos lost};
+\draw[fail,line width=1.2pt] (1.9,-.18)--(1.9,.5); \node[font=\tiny\bfseries,text=fail,below] at (1.9,-.15) {fault $t_f$};
+\draw[decorate,decoration={brace,mirror,amplitude=3pt},line width=.6pt] (1.35,-.5)--(1.9,-.5) node[midway,below=3pt,font=\tiny,fill=white,inner sep=1pt,xshift=2pt]{$u<T_{\mathrm H}$};
+\draw[<->,>={Latex[length=1.4mm]},line width=.7pt] (1.35,-1.2)--(5.35,-1.2) node[midway,fill=white,font=\tiny,inner sep=1pt]{Dead interval $T_{\mathrm D}=4$\,s};
+\draw[<->,>={Latex[length=1.4mm]},line width=.9pt,sil!90!black] (1.9,-1.65)--(5.35,-1.65) node[midway,fill=white,font=\tiny,inner sep=1pt,text=ink]{detection time $T_{\mathrm{det}}=T_{\mathrm D}-u$};
+\draw[dashed,line width=.6pt,mut] (1.35,-.5)--(1.35,-1.3) (5.35,0)--(5.35,-1.75);
+\node[font=\tiny,align=center] at (5.4,1.32) {possible detection:\\3--4\,s after the fault};
+\node[font=\tiny,anchor=west,align=left] at (5.4,-1.42) {adjacency\\down};
+\end{tikzpicture}
+\end{document}

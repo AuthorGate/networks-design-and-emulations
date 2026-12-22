@@ -1,0 +1,111 @@
+{
+  "interfaces": [
+    {
+      "ipv4": "172.16.1.5/24",
+      "linkindex": 5,
+      "role": "stub",
+      "type": "lan",
+      "bridge": "shiva_5",
+      "name": "pc2 -> r3",
+      "ifindex": 1,
+      "ifname": "eth1",
+      "mtu": 1500,
+      "neighbors": [
+        {
+          "ipv4": "172.16.1.3/24",
+          "ifname": "eth3",
+          "node": "r3"
+        }
+      ],
+      "gateway": {
+        "ipv4": "172.16.1.3/24"
+      }
+    }
+  ],
+  "clab": {
+    "kind": "linux",
+    "config_templates": [
+      {
+        "source": "initial",
+        "target": "",
+        "mode": "ns"
+      },
+      {
+        "source": "routing",
+        "target": "",
+        "mode": "ns"
+      },
+      {
+        "source": "hosts",
+        "target": "/etc/hosts",
+        "mode": "shared"
+      }
+    ],
+    "binds": [
+      {
+        "target": "/etc/hosts",
+        "source": "node_files/-shared-hosts",
+        "mode": "ro"
+      }
+    ]
+  },
+  "box": "python:3.13-alpine",
+  "role": "host",
+  "mtu": 1500,
+  "_node_config": {
+    "initial": ":ns",
+    "routing": ":ns"
+  },
+  "af": {
+    "ipv4": true
+  },
+  "mgmt": {
+    "ifname": "eth0",
+    "mac": "ca:fe:00:05:00:00",
+    "ipv4": "192.168.121.105"
+  },
+  "hostname": "clab-shiva-pc2",
+  "routing": {
+    "static": [
+      {
+        "ipv4": "172.16.0.0/16",
+        "nexthop": {
+          "ipv4": "172.16.1.3",
+          "intf": "eth1",
+          "idx": 0
+        }
+      },
+      {
+        "ipv4": "10.0.0.0/24",
+        "nexthop": {
+          "ipv4": "172.16.1.3",
+          "intf": "eth1",
+          "idx": 0
+        }
+      },
+      {
+        "ipv4": "10.1.0.0/16",
+        "nexthop": {
+          "ipv4": "172.16.1.3",
+          "intf": "eth1",
+          "idx": 0
+        }
+      },
+      {
+        "ipv4": "10.2.0.0/24",
+        "nexthop": {
+          "ipv4": "172.16.1.3",
+          "intf": "eth1",
+          "idx": 0
+        }
+      }
+    ]
+  },
+  "module": [
+    "routing"
+  ],
+  "netlab_ansible_skip_module": [
+    "initial",
+    "routing"
+  ]
+}

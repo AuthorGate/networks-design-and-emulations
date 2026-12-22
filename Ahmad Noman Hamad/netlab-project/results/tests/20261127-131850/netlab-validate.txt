@@ -1,0 +1,21 @@
+[ospf_adj_r1]    R1 OSPF adjacency with R2 [ node(s): r1 ]
+[PASS]           r1: OSPFv2 neighbor 10.0.0.2 is in state Full/-
+[PASS]           Test succeeded in 0.3 seconds
+
+[ospf_adj_r1_r3] R1 OSPF adjacency with R3 [ node(s): r1 ]
+[PASS]           r1: OSPFv2 neighbor 10.0.0.3 is in state Full/-
+[PASS]           Test succeeded in 0.3 seconds
+
+[ospf_adj_r2_r3] R2 OSPF adjacency with R3 [ node(s): r2 ]
+[PASS]           r2: OSPFv2 neighbor 10.0.0.3 is in state Full/-
+[PASS]           Test succeeded in 0.3 seconds
+
+[ping_pc1_pc2]   End-to-end ping PC1 -> PC2 [ node(s): pc1 ]
+[PASS]           pc1: Ping to pc2 (172.16.1.5) succeeded
+[PASS]           Test succeeded in 0.2 seconds
+
+[ping_pc2_pc1]   End-to-end ping PC2 -> PC1 [ node(s): pc2 ]
+[PASS]           pc2: Ping to pc1 (172.16.0.4) succeeded
+[PASS]           Test succeeded in 0.2 seconds
+
+[SUCCESS]        Tests passed: 5

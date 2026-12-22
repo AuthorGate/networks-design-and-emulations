@@ -1,0 +1,20 @@
+graph "01-topology-overview" {
+bgcolor="#0d1117" fontcolor="#e6edf3" fontname="DejaVu Sans" pad=0.4 labelloc=t fontsize=20  label="Sh!Va Lab - Physical Topology (from netlab topology.yml)"
+
+node [fontname="DejaVu Sans" fontcolor="#e6edf3" style="filled,rounded" shape=box penwidth=2];
+edge [fontname="DejaVu Sans" fontcolor="#e6edf3" color="#8b949e" penwidth=2 fontsize=10 dir=none];
+r1 [label="R1\nFRRouting" fillcolor="#1f6feb" color="#58a6ff" shape=box3d];
+r2 [label="R2\nFRRouting" fillcolor="#1f6feb" color="#58a6ff" shape=box3d];
+r3 [label="R3\nFRRouting" fillcolor="#1f6feb" color="#58a6ff" shape=box3d];
+pc1 [label="PC1\nLinux host" fillcolor="#238636" color="#3fb950"];
+pc2 [label="PC2\nLinux host" fillcolor="#238636" color="#3fb950"];
+{rank=min; r1}
+{rank=same; r2; r3}
+{rank=max; pc1; pc2}
+pc1 -- r2;
+pc2 -- r3;
+r1 -- r2;
+r1 -- r3;
+r2 -- r3;
+
+}

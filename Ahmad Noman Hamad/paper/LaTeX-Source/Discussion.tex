@@ -1,0 +1,107 @@
+\section{Discussion}
+\label{sec:6}
+
+\subsection{Security Considerations}
+\label{sec:6a}
+Because the dashboard can change the state of a network, it was designed as
+a security-sensitive component. The backend runs as an unprivileged user
+(member of the \texttt{docker} group, like the project scripts), binds to
+127.0.0.1 and is reached through an \mySSH{} tunnel. Every \myAPI{} call
+except a health check requires a random 256-bit bearer token stored with
+file mode 0600 outside the project; failed attempts are rate-limited to 10
+per minute and client. There is no endpoint that accepts a command,
+interface, address or file name: operations are enumerated, interface names
+come from the netlab data model and must match \texttt{eth[1-9]}, and
+\texttt{vtysh} access is limited to \texttt{show} commands. Host-header and
+WebSocket-origin checks mitigate DNS rebinding, every operation is written
+to an audit log, and secrets in displayed configurations are redacted. Only
+one mutating operation can run at a time, and it shares a file lock with the
+command-line lifecycle scripts. From an information-security perspective the
+experiments also illustrate availability: a silent failure is an
+availability fault that is invisible to interface monitoring, as in gray
+failures of cloud systems~\cite{Huang2017}, which is why
+liveness detection and redundancy are security as well as reliability
+controls. The laboratory uses no \myOSPF{} authentication, which would be
+required in production~\cite{RFC2328}.
+
+\subsection{Reproducibility}
+\label{sec:6b}
+All versions are pinned (netlab 26.10, \myFRR{} 10.7.1 image, Alpine host
+image), the topology is a single text file, and every reported number is
+computed by a script from raw files that remain in the project
+(\texttt{probe.csv}, \texttt{events.csv}, monitor logs, \myPCAP{}s and
+snapshots). netlab 26.10 was chosen because netlab 26.11 requires
+containerlab $\ge$ 0.83, while 26.10 works with the installed 0.79.
+Appendix~\ref{app:repro} and the accompanying Reproduction Guide list the
+exact commands. Absolute timings will vary with host load and hardware;
+the qualitative result (tens of milliseconds versus 3--4\,s) is determined
+by the protocol timers and should be reproducible.
+
+\subsection{Industrial Relevance}
+\label{sec:6c}
+The same mechanisms appear in operator, enterprise and data-center
+networks~\cite{Markopoulou2008,Gill2011}. Potential uses of the approach
+include pre-deployment testing of timer and \myBFD{} policies, training of
+network-operations staff, regression testing of configuration templates in
+a continuous-integration pipeline, and teaching in universities and training
+centres. These are illustrative applications of the method; the current
+laboratory is an educational prototype and is not a production tool.
+
+\subsection{Engineering Contribution and Novelty}
+\label{sec:6d}
+The project solves an existing, practical problem---making failure and
+convergence behaviour reproducible, measurable and visible---using
+established technologies. Table~\ref{tab:contrib} states what the existing
+tools provide and what this project adds.
+
+\begin{table}[htbp]
+\centering
+\caption{Functions of existing tools and additions of \myShiva{}.}
+\label{tab:contrib}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.17\columnwidth}>{\raggedright\arraybackslash}p{0.34\columnwidth}>{\raggedright\arraybackslash}p{0.38\columnwidth}}
+\toprule
+\textbf{Function} & \textbf{Provided by existing tools} & \textbf{Added by \myShiva{}} \\
+\midrule
+Deployment & netlab, containerlab, Docker: addressing, configuration, containers & lifecycle scripts, file locking, recovery from a stale lock \\\addlinespace[2pt]
+Validation & \texttt{netlab validate} (5 tests) & 18 checks, including proof of the data-plane path \\\addlinespace[2pt]
+Failure & \texttt{ip link}, \texttt{tc netem} & repeatable physical and silent modes with automatic link restoration \\\addlinespace[2pt]
+Measurement & \texttt{tcpdump}, \texttt{ip monitor} & probe and monitors on one clock, with stated precision \\\addlinespace[2pt]
+Observation & \texttt{vtysh} command line & authenticated dashboard with verified path \\\addlinespace[2pt]
+Evidence & --- & dataset of \nRuns{} runs with raw files \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The contribution therefore lies in the engineering integration and in its
+educational value. The practical lesson for an engineer is that redundancy
+alone does not guarantee fast recovery: the backup path was available in every
+run, but the outage was determined by how the failure was detected. Interface
+monitoring is sufficient for carrier loss, whereas a silent failure requires
+an active liveness check. The physical-versus-silent result itself confirms
+known protocol behaviour~\cite{RFC2328,Francois2005}; it is not a new
+scientific finding, and the work does not claim scientific novelty in routing.
+
+\subsection{Limitations}
+\label{sec:6e}
+(1)~The topology is small (three routers, one failed link) and every
+experiment ran on a single \myVM{}, so propagation delays, hardware
+line cards and large link-state databases are absent. (2)~Sample sizes are
+small ($n=12$ and $n=5$); no confidence intervals or significance tests are
+reported. (3)~Control-plane times are upper bounds that include
+$\approx$57\,ms of command latency, and polled values have 45--93\,ms
+resolution. (4)~Only \myOSPF{} with one timer setting was studied; \myBFD{},
+\myIPFRR{} and default timers were not measured. (5)~One recovery outlier
+(5.1\,s) remains unexplained. (6)~The dashboard's own timings are coarser
+than the scripted experiment (100\,ms probe).
+
+\subsection{Future Work}
+\label{sec:6f}
+Planned extensions are: enabling \myBFD{} in \myFRR{} and quantifying its
+effect on silent failures; sweeping Hello/Dead intervals including the
+defaults; adding \myIPFRR{}/LFA; larger generated topologies and multiple
+simultaneous failures; repeating each configuration at least 30 times to
+report confidence intervals; hardware timestamping or in-container failure
+injection to remove the command-latency offset; and \myOSPF{}
+authentication in the security evaluation.

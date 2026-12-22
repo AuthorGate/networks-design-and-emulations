@@ -1,0 +1,9 @@
+1795818314.253177454,10.0.0.3 nhid 34 via 10.1.0.1 dev eth1 proto ospf metric 20 
+1795818314.258680238,172.16.1.0/24 nhid 34 via 10.1.0.1 dev eth1 proto ospf metric 20 
+1795818327.742711551,broadcast 10.1.0.11 dev eth2 table local proto kernel scope link src 10.1.0.9 
+1795818327.745194272,10.1.0.8/30 dev eth2 proto kernel scope link src 10.1.0.9 
+1795818327.750308131,10.1.0.4/30 nhid 36 proto ospf metric 20 
+1795818327.762465466,	nexthop via 10.1.0.1 dev eth1 weight 1 
+1795818327.766526850,	nexthop via 10.1.0.10 dev eth2 weight 1 
+1795818328.766125320,10.0.0.3 nhid 35 via 10.1.0.10 dev eth2 proto ospf metric 20 
+1795818328.770168623,172.16.1.0/24 nhid 35 via 10.1.0.10 dev eth2 proto ospf metric 20 

@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\caption{Summary statistics per failure mode: median [min--max].}
+\label{tab:stats}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Metric} & \textbf{Physical ($n=12$)} & \textbf{Silent ($n=5$)} \\
+\midrule
+Lost probes & 1 [1--2] & 175 [164--195] \\
+Outage (ms) & 20.0 [20.0--38.2] & 3502.8 [3280.1--3899.5] \\
+OSPF detect (ms)$^{*}$ & 132.3 [53.5--225.3] & 3592.5 [3371.4--4009.7] \\
+FIB failover (ms)$^{*}$ & 112.0 [68.8--127.4] & 3582.4 [3376.9--3989.1] \\
+Adj.\ restored (ms)$^{*}$ & 1110.6 [111.7--1192.7] & 963.7 [229.6--1386.6] \\
+FIB restore (ms)$^{*}$ & 1096.9 [1069.4--5114.8] & 1015.2 [251.3--1377.2] \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\parbox{\columnwidth}{\scriptsize $^{*}$Upper bounds including $\approx$57\,ms command latency. No confidence intervals are reported because the sample sizes are small.}
+\end{table}

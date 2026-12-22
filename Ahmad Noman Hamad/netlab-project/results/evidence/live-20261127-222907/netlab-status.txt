@@ -1,0 +1,25 @@
+Lab default in /home/shiva/Ahmad-Netlab-Project
+  status:      2026-11-27T13:21:34.368810+00:00: clab workload started
+  topology:    topology.yml
+  provider(s): clab
+
+┏━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━┓
+┃ node ┃ device ┃ image    ┃ mgmt IP ┃ connect… ┃ provid… ┃ VM/cont… ┃ status  ┃
+┡━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━┩
+│ r1   │ frr    │ quay.io… │ 192.16… │ docker   │ clab    │ clab-sh… │ Up 6    │
+│      │        │          │         │          │         │          │ minutes │
+├──────┼────────┼──────────┼─────────┼──────────┼─────────┼──────────┼─────────┤
+│ r2   │ frr    │ quay.io… │ 192.16… │ docker   │ clab    │ clab-sh… │ Up 6    │
+│      │        │          │         │          │         │          │ minutes │
+├──────┼────────┼──────────┼─────────┼──────────┼─────────┼──────────┼─────────┤
+│ r3   │ frr    │ quay.io… │ 192.16… │ docker   │ clab    │ clab-sh… │ Up 6    │
+│      │        │          │         │          │         │          │ minutes │
+├──────┼────────┼──────────┼─────────┼──────────┼─────────┼──────────┼─────────┤
+│ pc1  │ linux  │ python:… │ 192.16… │ docker   │ clab    │ clab-sh… │ Up 6    │
+│      │        │          │         │          │         │          │ minutes │
+├──────┼────────┼──────────┼─────────┼──────────┼─────────┼──────────┼─────────┤
+│ pc2  │ linux  │ python:… │ 192.16… │ docker   │ clab    │ clab-sh… │ Up 6    │
+│      │        │          │         │          │         │          │ minutes │
+└──────┴────────┴──────────┴─────────┴──────────┴─────────┴──────────┴─────────┘
+Warning: Lab is not in 'started' state, inspect details with 'netlab status --log'
+

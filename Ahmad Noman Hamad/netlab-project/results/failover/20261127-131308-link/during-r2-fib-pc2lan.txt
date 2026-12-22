@@ -1,0 +1,1 @@
+172.16.1.0/24 nhid 28 via 10.1.0.1 dev eth1 proto ospf metric 20 

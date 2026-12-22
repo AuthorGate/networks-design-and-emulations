@@ -1,0 +1,16 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[ph/.style={rounded corners=1.5pt,minimum height=9mm,align=center,font=\tiny,inner sep=1pt,line width=.7pt}]
+\node[ph,draw=mut,fill=pan,minimum width=13mm] at (.65,0) {\textbf{1 Verify}\\FULL?\\snapshots};
+\node[ph,draw=prim,fill=prim!12,minimum width=16mm] at (2.2,0) {\textbf{2 Baseline}\\direct path\\8\,s};
+\node[ph,draw=fail,fill=fail!9,minimum width=21mm] at (4.15,0) {\textbf{3 Failure held}\\reroute, snapshots\\8.8--17.8\,s};
+\node[ph,draw=phys,fill=phys!10,minimum width=18mm] at (6.2,0) {\textbf{4 Restore}\\adjacency FULL,\\direct route back};
+\node[ph,draw=mut,fill=pan,minimum width=12mm] at (7.8,0) {\textbf{5 Finish}\\analysis};
+\draw[ar,draw=fail] (3.05,1.05) node[above,font=\tiny,text=ink]{inject fault}--(3.05,.5);
+\draw[ar,draw=phys] (5.25,1.05) node[above,font=\tiny,text=ink]{remove fault}--(5.25,.5);
+\foreach \y/\t in {-.75/{ICMP probe PC1\,$\to$\,PC2, one packet every 20\,ms (45--50\,s in total)},-1.12/{R2 kernel routes: event-driven \texttt{ip monitor route}},-1.49/{R2 OSPF neighbours: polled every 45--93\,ms}}
+ {\draw[lin,fill=lin!35,rounded corners=1pt] (1.4,\y-.15) rectangle (8.4,\y+.15); \node[font=\tiny] at (4.9,\y) {\t};}
+\node[font=\tiny\bfseries,anchor=east] at (1.35,-1.12) {Monitors};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,1 @@
+docker exec latency over 10 runs: min 50 ms avg 57 ms max 65 ms

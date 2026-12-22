@@ -1,0 +1,42 @@
+#!/usr/bin/vtysh -f
+!
+! OSPFv2 FRR configuration
+!
+router ospf
+ ospf router-id 10.0.0.3
+ timers throttle spf 10 50 500
+ timers throttle lsa all 100
+ timers lsa min-arrival 100
+
+
+exit
+!
+interface lo
+! 
+ ip ospf area 0.0.0.0
+!
+interface eth1
+! r3 -> r1
+ ip ospf area 0.0.0.0
+ ip ospf network point-to-point
+ ip ospf hello-interval 1
+ ip ospf dead-interval 4
+!
+interface eth2
+! r3 -> r2
+ ip ospf area 0.0.0.0
+ ip ospf network point-to-point
+ ip ospf hello-interval 1
+ ip ospf dead-interval 4
+!
+interface eth3
+! r3 -> pc2
+ ip ospf area 0.0.0.0
+ ip ospf network point-to-point
+ ip ospf passive
+ ip ospf hello-interval 1
+ ip ospf dead-interval 4
+!
+
+!
+do write

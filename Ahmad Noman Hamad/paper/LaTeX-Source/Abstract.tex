@@ -1,0 +1,30 @@
+\setlength{\parindent}{0em}
+\begin{abstract}
+Link failures interrupt network services, and the interruption a user
+experiences depends on how quickly the routing protocol detects the failure
+and installs an alternative path. Studying this behaviour is difficult for
+students and engineers, because manual laboratory construction is slow and
+error-prone and failure experiments are rarely repeatable. This paper presents
+\myShiva{}, an integrated framework that combines established open-source
+tools---netlab as an Infrastructure-as-Code (\myIaC{}) engine, containerlab
+and Docker as the emulation runtime and FRRouting (\myFRR{}) as the routing
+stack---with original automation scripts, a timestamped failure-injection and
+measurement procedure, and an authenticated web dashboard. A single
+declarative topology file generates and deploys a redundant three-router
+\myOSPF{} network with two hosts. Two failure modes of the same link are
+compared: a physical failure (carrier loss) and a silent failure (100\,\%
+packet loss while the interface remains up). Over \nRuns{} recorded runs,
+physical failures caused a median outage of 20\,ms (1--2 lost probes at
+20\,ms resolution, $n=\nLink{}$), whereas silent failures caused a median
+outage of 3502.8\,ms (range 3280.1--3899.5\,ms, $n=\nSilent{}$), which lies
+inside the theoretical window of 3--4\,s imposed by the configured 1\,s Hello
+and 4\,s Dead intervals. The results quantify why failure-detection
+mechanisms dominate convergence time. The contribution is an engineering and
+educational integration that makes such experiments reproducible, observable
+and verifiable, not a new routing algorithm.
+\end{abstract}
+
+\begin{IEEEkeywords}
+network automation, infrastructure as code, OSPF, routing convergence,
+failure detection, network emulation, containerlab, netlab, reproducibility
+\end{IEEEkeywords}

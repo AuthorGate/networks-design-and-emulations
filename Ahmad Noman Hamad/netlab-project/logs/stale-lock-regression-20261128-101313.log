@@ -1,0 +1,853 @@
+
+===== S1: active lab: lock must never be removed (2026-11-28 10:13:13)
+$ bash -c source '/home/shiva/Ahmad-Netlab-Project/scripts/lib.sh'; recover_stale_lock; rc=$?; echo "decision=$LOCK_DECISION rc=$rc"; exit $rc
+[ INFO ] netlab.lock is ACTIVE (5 active / 5 lab containers) - left untouched
+decision=active rc=1
+[exit 1]
+$ /home/shiva/Ahmad-Netlab-Project/scripts/start.sh
+   ____  _     _ __     __
+  / ___|| |__ | |\ \   / /_ _
+  \___ \| '_ \| | \ \ / / _` |
+   ___) | | | |_|  \ V / (_| |
+  |____/|_| |_(_)   \_/ \__,_|   Network Automation Lab
+  Starting laboratory 'shiva'
+[ INFO ] Lifecycle lock acquired (start.sh)
+
+== 0/4 Pre-flight: lab state and netlab.lock ==
+[ INFO ] Docker: 5 'shiva' containers (5 running, 0 exited); netlab.lock: present
+[  OK  ] Lab 'shiva' is already running (5 containers) - nothing to do
+[exit 0]
+
+===== S2: zero containers + stale netlab.lock (reproduce, then recover) (2026-11-28 10:13:14)
+10:13:14 INFO Parsing & checking topology file=clab.yml
+10:13:14 INFO Parsing & checking topology file=clab.yml
+10:13:14 INFO Destroying lab name=shiva
+10:13:14 INFO Removed container name=clab-shiva-r1
+10:13:14 INFO Removed container name=clab-shiva-pc2
+10:13:14 INFO Removed container name=clab-shiva-r2
+10:13:14 INFO Removed container name=clab-shiva-r3
+10:13:14 INFO Removed container name=clab-shiva-pc1
+10:13:14 INFO Removing host entries path=/etc/hosts
+10:13:14 INFO Removing SSH config path=/etc/ssh/ssh_config.d/clab-shiva.conf
+$ /home/shiva/Ahmad-Netlab-Project/scripts/status.sh -q
+STOPPED
+[exit 1]
+$ /home/shiva/Ahmad-Netlab-Project/.venv/bin/netlab up --no-config
+Fatal error in netlab: Cannot start another lab in the same directory
+
+It looks like you have another lab running in this directory. If you want to
+continue the lab startup process due to a previous failure, please use the
+'netlab up --snapshot' command.
+
+Otherwise use 'netlab status' to check the status of labs running on this
+machine, or 'netlab down' to shut down the other lab running in this directory.
+
+If you are sure that no other lab is running in this directory, remove the
+netlab.lock file manually and retry.
+[exit 1]
+$ env DOCKER_HOST=unix:///nonexistent/docker.sock bash -c source '/home/shiva/Ahmad-Netlab-Project/scripts/lib.sh'; recover_stale_lock; rc=$?; echo "decision=$LOCK_DECISION rc=$rc"; exit $rc
+[BLOCKED] Docker query failed - netlab.lock left untouched: docker ps (label) exit 1: failed to connect to the docker API at unix:///nonexistent/docker.sock; check if the path is correct and if the daemon is running: dial unix /nonexistent/docker.sock: connect: no such file or directory
+decision=blocked-docker rc=3
+[exit 3]
+$ env DOCKER_HOST=unix:///nonexistent/docker.sock /home/shiva/Ahmad-Netlab-Project/scripts/start.sh
+   ____  _     _ __     __
+  / ___|| |__ | |\ \   / /_ _
+  \___ \| '_ \| | \ \ / / _` |
+   ___) | | | |_|  \ V / (_| |
+  |____/|_| |_(_)   \_/ \__,_|   Network Automation Lab
+  Starting laboratory 'shiva'
+[BLOCKED] User 'shiva' cannot access the Docker socket (/var/run/docker.sock).
+[BLOCKED] containerlab drops root privileges before calling Docker, so this is required.
+[BLOCKED] One-time fix (needs sudo password):  sudo usermod -aG docker shiva  && newgrp docker
+[exit 3]
+$ /home/shiva/Ahmad-Netlab-Project/scripts/start.sh
+   ____  _     _ __     __
+  / ___|| |__ | |\ \   / /_ _
+  \___ \| '_ \| | \ \ / / _` |
+   ___) | | | |_|  \ V / (_| |
+  |____/|_| |_(_)   \_/ \__,_|   Network Automation Lab
+  Starting laboratory 'shiva'
+[ INFO ] Lifecycle lock acquired (start.sh)
+
+== 0/4 Pre-flight: lab state and netlab.lock ==
+[ INFO ] Docker: 0 'shiva' containers (0 running, 0 exited); netlab.lock: present
+[ WARN ] netlab.lock is STALE: Docker reports 0 'shiva' containers and no netlab/containerlab process is active
+[  OK  ] Stale netlab.lock backed up to /home/shiva/.local/state/shiva-netlab/lock-backups/netlab.lock.20261128-101315-6935 (zero lab containers and no active netlab process)
+
+== 1/4 netlab up --no-config ==
+Creating configuration files
+[CONFIG]  r1: initial,ospf,daemons,hosts
+[CONFIG]  r2: initial,ospf,daemons,hosts (shared)
+[CONFIG]  r3: initial,ospf,daemons,hosts (shared)
+[CONFIG]  pc1: initial,routing,hosts (shared)
+[CONFIG]  pc2: initial,routing,hosts (shared)
+Created provider configuration file: clab.yml
+Created pickled transformed topology data into netlab.snapshot.pickle
+Created group_vars for all
+Created group_vars for modules
+Created group_vars for frr
+Created host_vars for r1, r2, r3
+Created group_vars for linux
+Created host_vars for pc1, pc2
+Created minimized Ansible inventory hosts.yml
+Created Ansible configuration file: ansible.cfg
+Checking virtualization provider installation
+OK: clab installed and working correctly
+Starting clab nodes
+ [INFO] Setting containerlab runtime to docker
+provider clab: executing containerlab deploy --reconfigure -t clab.yml
+10:13:16 INFO Containerlab started version=0.79.0
+10:13:16 INFO Parsing & checking topology file=clab.yml
+10:13:16 INFO Removing directory path=/home/shiva/Ahmad-Netlab-Project/clab-shiva
+10:13:16 INFO Creating docker network name=netlab_mgmt IPv4 subnet=192.168.121.0/24 IPv6 subnet=fd00:df:1ab::/64 MTU=0
+10:13:16 INFO Creating lab directory path=/home/shiva/Ahmad-Netlab-Project/clab-shiva
+10:13:16 INFO Creating container name=pc1
+10:13:16 INFO Creating container name=r1
+10:13:16 INFO Creating container name=pc2
+10:13:17 INFO Creating container name=r2
+10:13:17 INFO Created link: r1:eth1 ▪┄┄▪ r2:eth1
+10:13:17 INFO Created link: r2:eth3 ▪┄┄▪ pc1:eth1
+10:13:17 INFO Creating container name=r3
+10:13:18 INFO Created link: r1:eth2 ▪┄┄▪ r3:eth1
+10:13:18 INFO Created link: r2:eth2 ▪┄┄▪ r3:eth2
+10:13:18 INFO Created link: r3:eth3 ▪┄┄▪ pc2:eth1
+10:13:19 INFO Executed command node=r1 command="sleep 1" stdout=""
+10:13:19 INFO Executed command node=r2 command="sleep 1" stdout=""
+10:13:19 INFO Executed command node=r3 command="sleep 1" stdout=""
+10:13:19 INFO Adding host entries path=/etc/hosts
+10:13:19 INFO Adding SSH config for nodes path=/etc/ssh/ssh_config.d/clab-shiva.conf
+10:13:19 INFO containerlab version
+  🎉=
+  │ A newer containerlab version (0.83.0) is available!
+  │ Release notes: https://containerlab.dev/rn/0.83/
+  │ Run 'clab version upgrade' or see https://containerlab.dev/install/ for other installation options.
+[1m╭[0m[1m────────────────[0m[1m┬[0m[1m──────────────────────────────[0m[1m┬[0m[1m─────────[0m[1m┬[0m[1m─────────────────[0m[1m╮[0m
+[1m│[0m[1m      Name      [0m[1m│[0m[1m          Kind/Image          [0m[1m│[0m[1m  State  [0m[1m│[0m[1m  IPv4/6 Address [0m[1m│[0m
+[1m├[0m[1m────────────────[0m[1m┼[0m[1m──────────────────────────────[0m[1m┼[0m[1m─────────[0m[1m┼[0m[1m─────────────────[0m[1m┤[0m
+│ clab-shiva-pc1 │ linux                        │ running │ 192.168.121.104 │
+│                │ python:3.13-alpine           │         │ fd00:df:1ab::2  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-pc2 │ linux                        │ running │ 192.168.121.105 │
+│                │ python:3.13-alpine           │         │ fd00:df:1ab::4  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r1  │ linux                        │ running │ 192.168.121.101 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::3  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r2  │ linux                        │ running │ 192.168.121.102 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::5  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r3  │ linux                        │ running │ 192.168.121.103 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::6  │
+╰────────────────┴──────────────────────────────┴─────────┴─────────────────╯
+
+Initial configuration skipped, run 'netlab initial' to configure the devices
+
+== 2/4 netlab initial (routers: FRR configuration) ==
+Warning in ansible: You're using Ansible version 12.x or higher; netlab might not work correctly
+... Ansible core version 2.19 introduced breaking changes in templates and playbooks
+... We tested netlab core with Ansible version 13.x but some rarely-used devices might
+... not work properly. You might want to downgrade Ansible to version 11.10 or lower.
+... Set defaults.ansible.warnings.ver12 to False to hide this warning
+Creating Device configuration snippets
+[CREATED] r1: initial,ospf
+[CREATED] r2: initial,ospf
+[CREATED] r3: initial,ospf
+Config Deploying device configurations
+ [INFO] Executing initial configuration for node r1
+ [INFO] Executing initial configuration for node r2
+ [INFO] Executing initial configuration for node r3
+ [INFO] Executing ospf configuration for node r3
+ [INFO] Executing ospf configuration for node r1
+ [INFO] Executing ospf configuration for node r2
+
+Warning: The following warnings were generated during the 'netlab initial' processing
+Warning: ansible: You're using Ansible version 12.x or higher; netlab might not work correctly
+
+Results of non-Ansible configuration deployments
+================================================================================
+r1               Script:   initial,ospf
+r2               Script:   initial,ospf
+r3               Script:   initial,ospf
+
+
+
+== 3/4 Host configuration ==
+[ INFO ] Password-less sudo not available: running netlab-generated host scripts via docker exec
+[  OK  ] pc1: applied node_files/pc1/initial
+[  OK  ] pc1: applied node_files/pc1/routing
+[  OK  ] pc2: applied node_files/pc2/initial
+[  OK  ] pc2: applied node_files/pc2/routing
+
+== 4/4 Lab tools + OSPF convergence ==
+[  OK  ] r1: iproute2, tcpdump, traceroute ready
+[  OK  ] r2: iproute2, tcpdump, traceroute ready
+[  OK  ] r3: iproute2, tcpdump, traceroute ready
+[  OK  ] pc1: iproute2, tcpdump, traceroute ready
+[  OK  ] pc2: iproute2, tcpdump, traceroute ready
+[ INFO ] Waiting for all OSPF adjacencies to reach FULL ...
+[  OK  ] All OSPF adjacencies are FULL
+
+[  OK  ] Lab 'shiva' is up. Log: logs/start-20261128-101315.log
+clab-shiva-r3	Up 10 seconds	quay.io/frrouting/frr:10.7.1
+clab-shiva-r2	Up 11 seconds	quay.io/frrouting/frr:10.7.1
+clab-shiva-pc2	Up 11 seconds	python:3.13-alpine
+clab-shiva-pc1	Up 12 seconds	python:3.13-alpine
+clab-shiva-r1	Up 12 seconds	quay.io/frrouting/frr:10.7.1
+[exit 0]
+
+===== S3: exited containers + lock (state after an Ubuntu reboot) (2026-11-28 10:13:32)
+$ /home/shiva/Ahmad-Netlab-Project/scripts/status.sh -q
+STOPPED
+[exit 1]
+$ /home/shiva/Ahmad-Netlab-Project/scripts/start.sh
+   ____  _     _ __     __
+  / ___|| |__ | |\ \   / /_ _
+  \___ \| '_ \| | \ \ / / _` |
+   ___) | | | |_|  \ V / (_| |
+  |____/|_| |_(_)   \_/ \__,_|   Network Automation Lab
+  Starting laboratory 'shiva'
+[ INFO ] Lifecycle lock acquired (start.sh)
+
+== 0/4 Pre-flight: lab state and netlab.lock ==
+[ INFO ] Docker: 5 'shiva' containers (0 running, 5 exited); netlab.lock: present
+[ WARN ] Found 5 leftover 'shiva' containers (0 running) - tearing them down
+        clab-shiva-pc1 exited
+        clab-shiva-pc2 exited
+        clab-shiva-r1 exited
+        clab-shiva-r2 exited
+        clab-shiva-r3 exited
+10:13:38 INFO Removed container name=clab-shiva-pc2
+10:13:38 INFO Removing host entries path=/etc/hosts
+10:13:38 INFO Removing SSH config path=/etc/ssh/ssh_config.d/clab-shiva.conf
+[  OK  ] Leftover containers removed
+
+== 1/4 netlab up --no-config ==
+Creating configuration files
+[CONFIG]  r1: initial,ospf,daemons,hosts
+[CONFIG]  r2: initial,ospf,daemons,hosts (shared)
+[CONFIG]  r3: initial,ospf,daemons,hosts (shared)
+[CONFIG]  pc1: initial,routing,hosts (shared)
+[CONFIG]  pc2: initial,routing,hosts (shared)
+Created provider configuration file: clab.yml
+Created pickled transformed topology data into netlab.snapshot.pickle
+Created group_vars for all
+Created group_vars for modules
+Created group_vars for frr
+Created host_vars for r1, r2, r3
+Created group_vars for linux
+Created host_vars for pc1, pc2
+Created minimized Ansible inventory hosts.yml
+Created Ansible configuration file: ansible.cfg
+Checking virtualization provider installation
+OK: clab installed and working correctly
+Starting clab nodes
+ [INFO] Setting containerlab runtime to docker
+provider clab: executing containerlab deploy --reconfigure -t clab.yml
+10:13:39 INFO Containerlab started version=0.79.0
+10:13:39 INFO Parsing & checking topology file=clab.yml
+10:13:39 INFO Removing directory path=/home/shiva/Ahmad-Netlab-Project/clab-shiva
+10:13:39 INFO Creating docker network name=netlab_mgmt IPv4 subnet=192.168.121.0/24 IPv6 subnet=fd00:df:1ab::/64 MTU=0
+10:13:39 INFO Creating lab directory path=/home/shiva/Ahmad-Netlab-Project/clab-shiva
+10:13:39 INFO Creating container name=pc1
+10:13:39 INFO Creating container name=r3
+10:13:39 INFO Creating container name=pc2
+10:13:40 INFO Created link: r3:eth3 ▪┄┄▪ pc2:eth1
+10:13:40 INFO Creating container name=r1
+10:13:40 INFO Created link: r1:eth2 ▪┄┄▪ r3:eth1
+10:13:41 INFO Creating container name=r2
+10:13:41 INFO Created link: r1:eth1 ▪┄┄▪ r2:eth1
+10:13:41 INFO Created link: r2:eth2 ▪┄┄▪ r3:eth2
+10:13:41 INFO Created link: r2:eth3 ▪┄┄▪ pc1:eth1
+10:13:42 INFO Executed command node=r3 command="sleep 1" stdout=""
+10:13:42 INFO Executed command node=r1 command="sleep 1" stdout=""
+10:13:42 INFO Executed command node=r2 command="sleep 1" stdout=""
+10:13:42 INFO Adding host entries path=/etc/hosts
+10:13:42 INFO Adding SSH config for nodes path=/etc/ssh/ssh_config.d/clab-shiva.conf
+10:13:42 INFO containerlab version
+  🎉=
+  │ A newer containerlab version (0.83.0) is available!
+  │ Release notes: https://containerlab.dev/rn/0.83/
+  │ Run 'clab version upgrade' or see https://containerlab.dev/install/ for other installation options.
+[1m╭[0m[1m────────────────[0m[1m┬[0m[1m──────────────────────────────[0m[1m┬[0m[1m─────────[0m[1m┬[0m[1m─────────────────[0m[1m╮[0m
+[1m│[0m[1m      Name      [0m[1m│[0m[1m          Kind/Image          [0m[1m│[0m[1m  State  [0m[1m│[0m[1m  IPv4/6 Address [0m[1m│[0m
+[1m├[0m[1m────────────────[0m[1m┼[0m[1m──────────────────────────────[0m[1m┼[0m[1m─────────[0m[1m┼[0m[1m─────────────────[0m[1m┤[0m
+│ clab-shiva-pc1 │ linux                        │ running │ 192.168.121.104 │
+│                │ python:3.13-alpine           │         │ fd00:df:1ab::3  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-pc2 │ linux                        │ running │ 192.168.121.105 │
+│                │ python:3.13-alpine           │         │ fd00:df:1ab::4  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r1  │ linux                        │ running │ 192.168.121.101 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::5  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r2  │ linux                        │ running │ 192.168.121.102 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::6  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r3  │ linux                        │ running │ 192.168.121.103 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::2  │
+╰────────────────┴──────────────────────────────┴─────────┴─────────────────╯
+
+Initial configuration skipped, run 'netlab initial' to configure the devices
+
+== 2/4 netlab initial (routers: FRR configuration) ==
+Warning in ansible: You're using Ansible version 12.x or higher; netlab might not work correctly
+... Ansible core version 2.19 introduced breaking changes in templates and playbooks
+... We tested netlab core with Ansible version 13.x but some rarely-used devices might
+... not work properly. You might want to downgrade Ansible to version 11.10 or lower.
+... Set defaults.ansible.warnings.ver12 to False to hide this warning
+Creating Device configuration snippets
+[CREATED] r1: initial,ospf
+[CREATED] r2: initial,ospf
+[CREATED] r3: initial,ospf
+Config Deploying device configurations
+ [INFO] Executing initial configuration for node r1
+ [INFO] Executing initial configuration for node r3
+ [INFO] Executing initial configuration for node r2
+ [INFO] Executing ospf configuration for node r3
+ [INFO] Executing ospf configuration for node r2
+ [INFO] Executing ospf configuration for node r1
+
+Warning: The following warnings were generated during the 'netlab initial' processing
+Warning: ansible: You're using Ansible version 12.x or higher; netlab might not work correctly
+
+Results of non-Ansible configuration deployments
+================================================================================
+r1               Script:   initial,ospf
+r2               Script:   initial,ospf
+r3               Script:   initial,ospf
+
+
+
+== 3/4 Host configuration ==
+[ INFO ] Password-less sudo not available: running netlab-generated host scripts via docker exec
+[  OK  ] pc1: applied node_files/pc1/initial
+[  OK  ] pc1: applied node_files/pc1/routing
+[  OK  ] pc2: applied node_files/pc2/initial
+[  OK  ] pc2: applied node_files/pc2/routing
+
+== 4/4 Lab tools + OSPF convergence ==
+[  OK  ] r1: iproute2, tcpdump, traceroute ready
+[  OK  ] r2: iproute2, tcpdump, traceroute ready
+[  OK  ] r3: iproute2, tcpdump, traceroute ready
+[  OK  ] pc1: iproute2, tcpdump, traceroute ready
+[  OK  ] pc2: iproute2, tcpdump, traceroute ready
+[ INFO ] Waiting for all OSPF adjacencies to reach FULL ...
+[  OK  ] All OSPF adjacencies are FULL
+
+[  OK  ] Lab 'shiva' is up. Log: logs/start-20261128-101337.log
+clab-shiva-r2	Up 11 seconds	quay.io/frrouting/frr:10.7.1
+clab-shiva-r1	Up 12 seconds	quay.io/frrouting/frr:10.7.1
+clab-shiva-pc2	Up 12 seconds	python:3.13-alpine
+clab-shiva-pc1	Up 12 seconds	python:3.13-alpine
+clab-shiva-r3	Up 13 seconds	quay.io/frrouting/frr:10.7.1
+[exit 0]
+
+===== S4: partial deployment (r3 + pc2 stopped) (2026-11-28 10:13:57)
+$ /home/shiva/Ahmad-Netlab-Project/scripts/start.sh
+   ____  _     _ __     __
+  / ___|| |__ | |\ \   / /_ _
+  \___ \| '_ \| | \ \ / / _` |
+   ___) | | | |_|  \ V / (_| |
+  |____/|_| |_(_)   \_/ \__,_|   Network Automation Lab
+  Starting laboratory 'shiva'
+[ INFO ] Lifecycle lock acquired (start.sh)
+
+== 0/4 Pre-flight: lab state and netlab.lock ==
+[ INFO ] Docker: 5 'shiva' containers (3 running, 2 exited); netlab.lock: present
+[ WARN ] Found 5 leftover 'shiva' containers (3 running) - tearing them down
+        clab-shiva-pc1 running
+        clab-shiva-pc2 exited
+        clab-shiva-r1 running
+        clab-shiva-r2 running
+        clab-shiva-r3 exited
+10:14:00 INFO Removed container name=clab-shiva-r2
+10:14:00 INFO Removing host entries path=/etc/hosts
+10:14:00 INFO Removing SSH config path=/etc/ssh/ssh_config.d/clab-shiva.conf
+[  OK  ] Leftover containers removed
+
+== 1/4 netlab up --no-config ==
+Creating configuration files
+[CONFIG]  r1: initial,ospf,daemons,hosts
+[CONFIG]  r2: initial,ospf,daemons,hosts (shared)
+[CONFIG]  r3: initial,ospf,daemons,hosts (shared)
+[CONFIG]  pc1: initial,routing,hosts (shared)
+[CONFIG]  pc2: initial,routing,hosts (shared)
+Created provider configuration file: clab.yml
+Created pickled transformed topology data into netlab.snapshot.pickle
+Created group_vars for all
+Created group_vars for modules
+Created group_vars for frr
+Created host_vars for r1, r2, r3
+Created group_vars for linux
+Created host_vars for pc1, pc2
+Created minimized Ansible inventory hosts.yml
+Created Ansible configuration file: ansible.cfg
+Checking virtualization provider installation
+OK: clab installed and working correctly
+Starting clab nodes
+ [INFO] Setting containerlab runtime to docker
+provider clab: executing containerlab deploy --reconfigure -t clab.yml
+10:14:01 INFO Containerlab started version=0.79.0
+10:14:01 INFO Parsing & checking topology file=clab.yml
+10:14:01 INFO Removing directory path=/home/shiva/Ahmad-Netlab-Project/clab-shiva
+10:14:01 INFO Creating docker network name=netlab_mgmt IPv4 subnet=192.168.121.0/24 IPv6 subnet=fd00:df:1ab::/64 MTU=0
+10:14:01 INFO Creating lab directory path=/home/shiva/Ahmad-Netlab-Project/clab-shiva
+10:14:01 INFO Creating container name=pc1
+10:14:01 INFO Creating container name=r1
+10:14:01 INFO Creating container name=pc2
+10:14:02 INFO Creating container name=r2
+10:14:02 INFO Creating container name=r3
+10:14:02 INFO Created link: r1:eth1 ▪┄┄▪ r2:eth1
+10:14:02 INFO Created link: r2:eth3 ▪┄┄▪ pc1:eth1
+10:14:03 INFO Created link: r1:eth2 ▪┄┄▪ r3:eth1
+10:14:03 INFO Created link: r2:eth2 ▪┄┄▪ r3:eth2
+10:14:03 INFO Created link: r3:eth3 ▪┄┄▪ pc2:eth1
+10:14:04 INFO Executed command node=r1 command="sleep 1" stdout=""
+10:14:04 INFO Executed command node=r2 command="sleep 1" stdout=""
+10:14:04 INFO Executed command node=r3 command="sleep 1" stdout=""
+10:14:04 INFO Adding host entries path=/etc/hosts
+10:14:04 INFO Adding SSH config for nodes path=/etc/ssh/ssh_config.d/clab-shiva.conf
+10:14:04 INFO containerlab version
+  🎉=
+  │ A newer containerlab version (0.83.0) is available!
+  │ Release notes: https://containerlab.dev/rn/0.83/
+  │ Run 'clab version upgrade' or see https://containerlab.dev/install/ for other installation options.
+[1m╭[0m[1m────────────────[0m[1m┬[0m[1m──────────────────────────────[0m[1m┬[0m[1m─────────[0m[1m┬[0m[1m─────────────────[0m[1m╮[0m
+[1m│[0m[1m      Name      [0m[1m│[0m[1m          Kind/Image          [0m[1m│[0m[1m  State  [0m[1m│[0m[1m  IPv4/6 Address [0m[1m│[0m
+[1m├[0m[1m────────────────[0m[1m┼[0m[1m──────────────────────────────[0m[1m┼[0m[1m─────────[0m[1m┼[0m[1m─────────────────[0m[1m┤[0m
+│ clab-shiva-pc1 │ linux                        │ running │ 192.168.121.104 │
+│                │ python:3.13-alpine           │         │ fd00:df:1ab::2  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-pc2 │ linux                        │ running │ 192.168.121.105 │
+│                │ python:3.13-alpine           │         │ fd00:df:1ab::4  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r1  │ linux                        │ running │ 192.168.121.101 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::3  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r2  │ linux                        │ running │ 192.168.121.102 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::5  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r3  │ linux                        │ running │ 192.168.121.103 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::6  │
+╰────────────────┴──────────────────────────────┴─────────┴─────────────────╯
+
+Initial configuration skipped, run 'netlab initial' to configure the devices
+
+== 2/4 netlab initial (routers: FRR configuration) ==
+Warning in ansible: You're using Ansible version 12.x or higher; netlab might not work correctly
+... Ansible core version 2.19 introduced breaking changes in templates and playbooks
+... We tested netlab core with Ansible version 13.x but some rarely-used devices might
+... not work properly. You might want to downgrade Ansible to version 11.10 or lower.
+... Set defaults.ansible.warnings.ver12 to False to hide this warning
+Creating Device configuration snippets
+[CREATED] r1: initial,ospf
+[CREATED] r2: initial,ospf
+[CREATED] r3: initial,ospf
+Config Deploying device configurations
+ [INFO] Executing initial configuration for node r1
+ [INFO] Executing initial configuration for node r2
+ [INFO] Executing initial configuration for node r3
+ [INFO] Executing ospf configuration for node r1
+ [INFO] Executing ospf configuration for node r2
+ [INFO] Executing ospf configuration for node r3
+
+Warning: The following warnings were generated during the 'netlab initial' processing
+Warning: ansible: You're using Ansible version 12.x or higher; netlab might not work correctly
+
+Results of non-Ansible configuration deployments
+================================================================================
+r1               Script:   initial,ospf
+r2               Script:   initial,ospf
+r3               Script:   initial,ospf
+
+
+
+== 3/4 Host configuration ==
+[ INFO ] Password-less sudo not available: running netlab-generated host scripts via docker exec
+[  OK  ] pc1: applied node_files/pc1/initial
+[  OK  ] pc1: applied node_files/pc1/routing
+[  OK  ] pc2: applied node_files/pc2/initial
+[  OK  ] pc2: applied node_files/pc2/routing
+
+== 4/4 Lab tools + OSPF convergence ==
+[  OK  ] r1: iproute2, tcpdump, traceroute ready
+[  OK  ] r2: iproute2, tcpdump, traceroute ready
+[  OK  ] r3: iproute2, tcpdump, traceroute ready
+[  OK  ] pc1: iproute2, tcpdump, traceroute ready
+[  OK  ] pc2: iproute2, tcpdump, traceroute ready
+[ INFO ] Waiting for all OSPF adjacencies to reach FULL ...
+[  OK  ] All OSPF adjacencies are FULL
+
+[  OK  ] Lab 'shiva' is up. Log: logs/start-20261128-101359.log
+clab-shiva-r3	Up 11 seconds	quay.io/frrouting/frr:10.7.1
+clab-shiva-r2	Up 11 seconds	quay.io/frrouting/frr:10.7.1
+clab-shiva-pc2	Up 12 seconds	python:3.13-alpine
+clab-shiva-pc1	Up 12 seconds	python:3.13-alpine
+clab-shiva-r1	Up 12 seconds	quay.io/frrouting/frr:10.7.1
+[exit 0]
+
+===== S5: two concurrent start.sh runs from a stopped lab (2026-11-28 10:14:18)
+--- start.sh #1 (exit 0)
+   ____  _     _ __     __
+  / ___|| |__ | |\ \   / /_ _
+  \___ \| '_ \| | \ \ / / _` |
+   ___) | | | |_|  \ V / (_| |
+  |____/|_| |_(_)   \_/ \__,_|   Network Automation Lab
+  Starting laboratory 'shiva'
+[ INFO ] Lifecycle lock acquired (start.sh)
+
+== 0/4 Pre-flight: lab state and netlab.lock ==
+[ INFO ] Docker: 5 'shiva' containers (0 running, 5 exited); netlab.lock: present
+[ WARN ] Found 5 leftover 'shiva' containers (0 running) - tearing them down
+        clab-shiva-pc1 exited
+        clab-shiva-pc2 exited
+        clab-shiva-r1 exited
+        clab-shiva-r2 exited
+        clab-shiva-r3 exited
+10:14:24 INFO Removed container name=clab-shiva-pc1
+10:14:24 INFO Removing host entries path=/etc/hosts
+10:14:24 INFO Removing SSH config path=/etc/ssh/ssh_config.d/clab-shiva.conf
+[  OK  ] Leftover containers removed
+
+== 1/4 netlab up --no-config ==
+Creating configuration files
+[CONFIG]  r1: initial,ospf,daemons,hosts
+[CONFIG]  r2: initial,ospf,daemons,hosts (shared)
+[CONFIG]  r3: initial,ospf,daemons,hosts (shared)
+[CONFIG]  pc1: initial,routing,hosts (shared)
+[CONFIG]  pc2: initial,routing,hosts (shared)
+Created provider configuration file: clab.yml
+Created pickled transformed topology data into netlab.snapshot.pickle
+Created group_vars for all
+Created group_vars for modules
+Created group_vars for frr
+Created host_vars for r1, r2, r3
+Created group_vars for linux
+Created host_vars for pc1, pc2
+Created minimized Ansible inventory hosts.yml
+Created Ansible configuration file: ansible.cfg
+Checking virtualization provider installation
+OK: clab installed and working correctly
+Starting clab nodes
+ [INFO] Setting containerlab runtime to docker
+provider clab: executing containerlab deploy --reconfigure -t clab.yml
+10:14:25 INFO Containerlab started version=0.79.0
+10:14:25 INFO Parsing & checking topology file=clab.yml
+10:14:25 INFO Removing directory path=/home/shiva/Ahmad-Netlab-Project/clab-shiva
+10:14:25 INFO Creating docker network name=netlab_mgmt IPv4 subnet=192.168.121.0/24 IPv6 subnet=fd00:df:1ab::/64 MTU=0
+10:14:25 INFO Creating lab directory path=/home/shiva/Ahmad-Netlab-Project/clab-shiva
+10:14:25 INFO Creating container name=pc1
+10:14:25 INFO Creating container name=r1
+10:14:25 INFO Creating container name=pc2
+10:14:26 INFO Creating container name=r2
+10:14:26 INFO Creating container name=r3
+10:14:26 INFO Created link: r1:eth1 ▪┄┄▪ r2:eth1
+10:14:26 INFO Created link: r2:eth3 ▪┄┄▪ pc1:eth1
+10:14:27 INFO Created link: r1:eth2 ▪┄┄▪ r3:eth1
+10:14:27 INFO Created link: r2:eth2 ▪┄┄▪ r3:eth2
+10:14:27 INFO Created link: r3:eth3 ▪┄┄▪ pc2:eth1
+10:14:28 INFO Executed command node=r1 command="sleep 1" stdout=""
+10:14:28 INFO Executed command node=r2 command="sleep 1" stdout=""
+10:14:28 INFO Executed command node=r3 command="sleep 1" stdout=""
+10:14:28 INFO Adding host entries path=/etc/hosts
+10:14:28 INFO Adding SSH config for nodes path=/etc/ssh/ssh_config.d/clab-shiva.conf
+10:14:28 INFO containerlab version
+  🎉=
+  │ A newer containerlab version (0.83.0) is available!
+  │ Release notes: https://containerlab.dev/rn/0.83/
+  │ Run 'clab version upgrade' or see https://containerlab.dev/install/ for other installation options.
+[1m╭[0m[1m────────────────[0m[1m┬[0m[1m──────────────────────────────[0m[1m┬[0m[1m─────────[0m[1m┬[0m[1m─────────────────[0m[1m╮[0m
+[1m│[0m[1m      Name      [0m[1m│[0m[1m          Kind/Image          [0m[1m│[0m[1m  State  [0m[1m│[0m[1m  IPv4/6 Address [0m[1m│[0m
+[1m├[0m[1m────────────────[0m[1m┼[0m[1m──────────────────────────────[0m[1m┼[0m[1m─────────[0m[1m┼[0m[1m─────────────────[0m[1m┤[0m
+│ clab-shiva-pc1 │ linux                        │ running │ 192.168.121.104 │
+│                │ python:3.13-alpine           │         │ fd00:df:1ab::3  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-pc2 │ linux                        │ running │ 192.168.121.105 │
+│                │ python:3.13-alpine           │         │ fd00:df:1ab::4  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r1  │ linux                        │ running │ 192.168.121.101 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::2  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r2  │ linux                        │ running │ 192.168.121.102 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::5  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r3  │ linux                        │ running │ 192.168.121.103 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::6  │
+╰────────────────┴──────────────────────────────┴─────────┴─────────────────╯
+
+Initial configuration skipped, run 'netlab initial' to configure the devices
+
+== 2/4 netlab initial (routers: FRR configuration) ==
+Warning in ansible: You're using Ansible version 12.x or higher; netlab might not work correctly
+... Ansible core version 2.19 introduced breaking changes in templates and playbooks
+... We tested netlab core with Ansible version 13.x but some rarely-used devices might
+... not work properly. You might want to downgrade Ansible to version 11.10 or lower.
+... Set defaults.ansible.warnings.ver12 to False to hide this warning
+Creating Device configuration snippets
+[CREATED] r1: initial,ospf
+[CREATED] r2: initial,ospf
+[CREATED] r3: initial,ospf
+Config Deploying device configurations
+ [INFO] Executing initial configuration for node r1
+ [INFO] Executing initial configuration for node r2
+ [INFO] Executing initial configuration for node r3
+ [INFO] Executing ospf configuration for node r1
+ [INFO] Executing ospf configuration for node r3
+ [INFO] Executing ospf configuration for node r2
+
+Warning: The following warnings were generated during the 'netlab initial' processing
+Warning: ansible: You're using Ansible version 12.x or higher; netlab might not work correctly
+
+Results of non-Ansible configuration deployments
+================================================================================
+r1               Script:   initial,ospf
+r2               Script:   initial,ospf
+r3               Script:   initial,ospf
+
+
+
+== 3/4 Host configuration ==
+[ INFO ] Password-less sudo not available: running netlab-generated host scripts via docker exec
+[  OK  ] pc1: applied node_files/pc1/initial
+[  OK  ] pc1: applied node_files/pc1/routing
+[  OK  ] pc2: applied node_files/pc2/initial
+[  OK  ] pc2: applied node_files/pc2/routing
+
+== 4/4 Lab tools + OSPF convergence ==
+[  OK  ] r1: iproute2, tcpdump, traceroute ready
+[  OK  ] r2: iproute2, tcpdump, traceroute ready
+[  OK  ] r3: iproute2, tcpdump, traceroute ready
+[  OK  ] pc1: iproute2, tcpdump, traceroute ready
+[  OK  ] pc2: iproute2, tcpdump, traceroute ready
+[ INFO ] Waiting for all OSPF adjacencies to reach FULL ...
+[  OK  ] All OSPF adjacencies are FULL
+
+[  OK  ] Lab 'shiva' is up. Log: logs/start-20261128-101423.log
+clab-shiva-r3	Up 11 seconds	quay.io/frrouting/frr:10.7.1
+clab-shiva-r2	Up 11 seconds	quay.io/frrouting/frr:10.7.1
+clab-shiva-pc2	Up 12 seconds	python:3.13-alpine
+clab-shiva-pc1	Up 12 seconds	python:3.13-alpine
+clab-shiva-r1	Up 12 seconds	quay.io/frrouting/frr:10.7.1
+--- start.sh #2 (exit 0)
+   ____  _     _ __     __
+  / ___|| |__ | |\ \   / /_ _
+  \___ \| '_ \| | \ \ / / _` |
+   ___) | | | |_|  \ V / (_| |
+  |____/|_| |_(_)   \_/ \__,_|   Network Automation Lab
+  Starting laboratory 'shiva'
+[ INFO ] Another lifecycle operation is running (start.sh pid=16305 since 2026-11-28 10:14:23) - waiting up to 900s
+[ INFO ] Lifecycle lock acquired (start.sh)
+
+== 0/4 Pre-flight: lab state and netlab.lock ==
+[ INFO ] Docker: 5 'shiva' containers (5 running, 0 exited); netlab.lock: present
+[  OK  ] Lab 'shiva' is already running (5 containers) - nothing to do
+
+===== S6: lifecycle lock held by another operation (2026-11-28 10:14:38)
+$ env SHIVA_LIFECYCLE_WAIT=3 /home/shiva/Ahmad-Netlab-Project/scripts/stop.sh
+   ____  _     _ __     __
+  / ___|| |__ | |\ \   / /_ _
+  \___ \| '_ \| | \ \ / / _` |
+   ___) | | | |_|  \ V / (_| |
+  |____/|_| |_(_)   \_/ \__,_|   Network Automation Lab
+  Stopping laboratory 'shiva'
+[ INFO ] Another lifecycle operation is running (start.sh pid=16544 since 2026-11-28 10:14:37) - waiting up to 3s
+[ FAIL ] Timed out after 3s waiting for the lifecycle lock (/home/shiva/.local/state/shiva-netlab/lifecycle.lock)
+[exit 1]
+
+===== S7: dashboard option 1 with zero containers + stale lock (2026-11-28 10:14:42)
+10:14:42 INFO Parsing & checking topology file=clab.yml
+10:14:42 INFO Parsing & checking topology file=clab.yml
+10:14:42 INFO Destroying lab name=shiva
+10:14:42 INFO Removed container name=clab-shiva-pc1
+10:14:42 INFO Removed container name=clab-shiva-pc2
+10:14:42 INFO Removed container name=clab-shiva-r1
+10:14:42 INFO Removed container name=clab-shiva-r3
+10:14:42 INFO Removed container name=clab-shiva-r2
+10:14:42 INFO Removing host entries path=/etc/hosts
+10:14:42 INFO Removing SSH config path=/etc/ssh/ssh_config.d/clab-shiva.conf
+$ bash -c printf '1\n\n0\n' | NO_COLOR=1 '/home/shiva/Ahmad-Netlab-Project/dashboard.sh'
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║    ____  _     _ __     __                                       ║
+  ║   / ___|| |__ | |\ \   / /_ _     Sh!Va Netlab Manager           ║
+  ║   \___ \| '_ \| | \ \ / / _` |    Sh!Va Network Automation Lab   ║
+  ║    ___) | | | |_|  \ V / (_| |                                   ║
+  ║   |____/|_| |_(_)   \_/ \__,_|    netlab + containerlab + OSPF   ║
+  ╚══════════════════════════════════════════════════════════════════╝
+   Developed by Ahmad Noman Hamad (ID removed) - An-Najah National University
+   Network and Information Security - Supervisor: Dr. Jehad Hamamreh
+   Lab: shiva   Status: ● STOPPED   10:14:42
+
+  Laboratory                       Network views
+   1) Start Network Laboratory        5) Show Network Topology
+   2) Stop Network Laboratory         6) Show Device IP Addresses
+   3) Restart Network Laboratory      7) Show Router Interfaces
+   4) Show Laboratory Status          8) Show OSPF Neighbors
+                                      9) Show Routing Tables
+  Experiments                      Project
+  10) Run Connectivity Tests         13) Collect Project Results
+  11) Run Network Failover Experiment 14) Show Project Information
+  12) Capture Network Traffic        15) Open Documentation
+                                     16) Package Project
+   0) Exit
+
+$ /home/shiva/Ahmad-Netlab-Project/scripts/start.sh
+   ____  _     _ __     __
+  / ___|| |__ | |\ \   / /_ _
+  \___ \| '_ \| | \ \ / / _` |
+   ___) | | | |_|  \ V / (_| |
+  |____/|_| |_(_)   \_/ \__,_|   Network Automation Lab
+  Starting laboratory 'shiva'
+[ INFO ] Another lifecycle operation is running (start.sh pid=16544 since 2026-11-28 10:14:37) - waiting up to 900s
+[ INFO ] Lifecycle lock acquired (start.sh)
+
+== 0/4 Pre-flight: lab state and netlab.lock ==
+[ INFO ] Docker: 0 'shiva' containers (0 running, 0 exited); netlab.lock: present
+[ WARN ] netlab.lock is STALE: Docker reports 0 'shiva' containers and no netlab/containerlab process is active
+[  OK  ] Stale netlab.lock backed up to /home/shiva/.local/state/shiva-netlab/lock-backups/netlab.lock.20261128-101448-19604 (zero lab containers and no active netlab process)
+
+== 1/4 netlab up --no-config ==
+Creating configuration files
+[CONFIG]  r1: initial,ospf,daemons,hosts
+[CONFIG]  r2: initial,ospf,daemons,hosts (shared)
+[CONFIG]  r3: initial,ospf,daemons,hosts (shared)
+[CONFIG]  pc1: initial,routing,hosts (shared)
+[CONFIG]  pc2: initial,routing,hosts (shared)
+Created provider configuration file: clab.yml
+Created pickled transformed topology data into netlab.snapshot.pickle
+Created group_vars for all
+Created group_vars for modules
+Created group_vars for frr
+Created host_vars for r1, r2, r3
+Created group_vars for linux
+Created host_vars for pc1, pc2
+Created minimized Ansible inventory hosts.yml
+Created Ansible configuration file: ansible.cfg
+Checking virtualization provider installation
+OK: clab installed and working correctly
+Starting clab nodes
+ [INFO] Setting containerlab runtime to docker
+provider clab: executing containerlab deploy --reconfigure -t clab.yml
+10:14:49 INFO Containerlab started version=0.79.0
+10:14:49 INFO Parsing & checking topology file=clab.yml
+10:14:49 INFO Removing directory path=/home/shiva/Ahmad-Netlab-Project/clab-shiva
+10:14:49 INFO Creating docker network name=netlab_mgmt IPv4 subnet=192.168.121.0/24 IPv6 subnet=fd00:df:1ab::/64 MTU=0
+10:14:49 INFO Creating lab directory path=/home/shiva/Ahmad-Netlab-Project/clab-shiva
+10:14:49 INFO Creating container name=pc2
+10:14:49 INFO Creating container name=r1
+10:14:49 INFO Creating container name=r2
+10:14:50 INFO Created link: r1:eth1 ▪┄┄▪ r2:eth1
+10:14:50 INFO Creating container name=r3
+10:14:51 INFO Creating container name=pc1
+10:14:51 INFO Created link: r1:eth2 ▪┄┄▪ r3:eth1
+10:14:51 INFO Created link: r2:eth2 ▪┄┄▪ r3:eth2
+10:14:51 INFO Created link: r3:eth3 ▪┄┄▪ pc2:eth1
+10:14:51 INFO Created link: r2:eth3 ▪┄┄▪ pc1:eth1
+10:14:52 INFO Executed command node=r1 command="sleep 1" stdout=""
+10:14:52 INFO Executed command node=r2 command="sleep 1" stdout=""
+10:14:52 INFO Executed command node=r3 command="sleep 1" stdout=""
+10:14:52 INFO Adding host entries path=/etc/hosts
+10:14:52 INFO Adding SSH config for nodes path=/etc/ssh/ssh_config.d/clab-shiva.conf
+10:14:53 INFO containerlab version
+  🎉=
+  │ A newer containerlab version (0.83.0) is available!
+  │ Release notes: https://containerlab.dev/rn/0.83/
+  │ Run 'clab version upgrade' or see https://containerlab.dev/install/ for other installation options.
+╭────────────────┬──────────────────────────────┬─────────┬─────────────────╮
+│      Name      │          Kind/Image          │  State  │  IPv4/6 Address │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-pc1 │ linux                        │ running │ 192.168.121.104 │
+│                │ python:3.13-alpine           │         │ fd00:df:1ab::6  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-pc2 │ linux                        │ running │ 192.168.121.105 │
+│                │ python:3.13-alpine           │         │ fd00:df:1ab::3  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r1  │ linux                        │ running │ 192.168.121.101 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::2  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r2  │ linux                        │ running │ 192.168.121.102 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::4  │
+├────────────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-shiva-r3  │ linux                        │ running │ 192.168.121.103 │
+│                │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::5  │
+╰────────────────┴──────────────────────────────┴─────────┴─────────────────╯
+
+Initial configuration skipped, run 'netlab initial' to configure the devices
+
+== 2/4 netlab initial (routers: FRR configuration) ==
+Warning in ansible: You're using Ansible version 12.x or higher; netlab might not work correctly
+... Ansible core version 2.19 introduced breaking changes in templates and playbooks
+... We tested netlab core with Ansible version 13.x but some rarely-used devices might
+... not work properly. You might want to downgrade Ansible to version 11.10 or lower.
+... Set defaults.ansible.warnings.ver12 to False to hide this warning
+Creating Device configuration snippets
+[CREATED] r1: initial,ospf
+[CREATED] r2: initial,ospf
+[CREATED] r3: initial,ospf
+Config Deploying device configurations
+ [INFO] Executing initial configuration for node r1
+ [INFO] Executing initial configuration for node r2
+ [INFO] Executing initial configuration for node r3
+ [INFO] Executing ospf configuration for node r3
+ [INFO] Executing ospf configuration for node r1
+ [INFO] Executing ospf configuration for node r2
+
+Warning: The following warnings were generated during the 'netlab initial' processing
+Warning: ansible: You're using Ansible version 12.x or higher; netlab might not work correctly
+
+Results of non-Ansible configuration deployments
+================================================================================
+r1               Script:   initial,ospf
+r2               Script:   initial,ospf
+r3               Script:   initial,ospf
+
+
+
+== 3/4 Host configuration ==
+[ INFO ] Password-less sudo not available: running netlab-generated host scripts via docker exec
+[  OK  ] pc1: applied node_files/pc1/initial
+[  OK  ] pc1: applied node_files/pc1/routing
+[  OK  ] pc2: applied node_files/pc2/initial
+[  OK  ] pc2: applied node_files/pc2/routing
+
+== 4/4 Lab tools + OSPF convergence ==
+[  OK  ] r1: iproute2, tcpdump, traceroute ready
+[  OK  ] r2: iproute2, tcpdump, traceroute ready
+[  OK  ] r3: iproute2, tcpdump, traceroute ready
+[  OK  ] pc1: iproute2, tcpdump, traceroute ready
+[  OK  ] pc2: iproute2, tcpdump, traceroute ready
+[ INFO ] Waiting for all OSPF adjacencies to reach FULL ...
+[  OK  ] All OSPF adjacencies are FULL
+
+[  OK  ] Lab 'shiva' is up. Log: logs/start-20261128-101442.log
+clab-shiva-pc1	Up 11 seconds	python:3.13-alpine
+clab-shiva-r3	Up 11 seconds	quay.io/frrouting/frr:10.7.1
+clab-shiva-r2	Up 12 seconds	quay.io/frrouting/frr:10.7.1
+clab-shiva-pc2	Up 13 seconds	python:3.13-alpine
+clab-shiva-r1	Up 13 seconds	quay.io/frrouting/frr:10.7.1
+[  OK  ] Completed successfully
+
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║    ____  _     _ __     __                                       ║
+  ║   / ___|| |__ | |\ \   / /_ _     Sh!Va Netlab Manager           ║
+  ║   \___ \| '_ \| | \ \ / / _` |    Sh!Va Network Automation Lab   ║
+  ║    ___) | | | |_|  \ V / (_| |                                   ║
+  ║   |____/|_| |_(_)   \_/ \__,_|    netlab + containerlab + OSPF   ║
+  ╚══════════════════════════════════════════════════════════════════╝
+   Developed by Ahmad Noman Hamad (ID removed) - An-Najah National University
+   Network and Information Security - Supervisor: Dr. Jehad Hamamreh
+   Lab: shiva   Status: ● RUNNING (5/5)   10:15:02
+
+  Laboratory                       Network views
+   1) Start Network Laboratory        5) Show Network Topology
+   2) Stop Network Laboratory         6) Show Device IP Addresses
+   3) Restart Network Laboratory      7) Show Router Interfaces
+   4) Show Laboratory Status          8) Show OSPF Neighbors
+                                      9) Show Routing Tables
+  Experiments                      Project
+  10) Run Connectivity Tests         13) Collect Project Results
+  11) Run Network Failover Experiment 14) Show Project Information
+  12) Capture Network Traffic        15) Open Documentation
+                                     16) Package Project
+   0) Exit
+  Goodbye - Sh!Va
+[exit 0]

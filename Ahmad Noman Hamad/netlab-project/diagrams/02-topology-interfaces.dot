@@ -1,0 +1,21 @@
+graph "02-topology-interfaces" {
+bgcolor="#0d1117" fontcolor="#e6edf3" fontname="DejaVu Sans" pad=0.4 labelloc=t fontsize=20  label="Detailed Topology - actual interface names (netlab generated)"
+
+node [fontname="DejaVu Sans" fontcolor="#e6edf3" style="filled,rounded" shape=box penwidth=2];
+edge [fontname="DejaVu Sans" fontcolor="#e6edf3" color="#8b949e" penwidth=2 fontsize=10 dir=none];
+r1 [label="R1\nFRRouting\nlo 10.0.0.1/32\nrouter-id 10.0.0.1" fillcolor="#1f6feb" color="#58a6ff" shape=box3d];
+r2 [label="R2\nFRRouting\nlo 10.0.0.2/32\nrouter-id 10.0.0.2" fillcolor="#1f6feb" color="#58a6ff" shape=box3d];
+r3 [label="R3\nFRRouting\nlo 10.0.0.3/32\nrouter-id 10.0.0.3" fillcolor="#1f6feb" color="#58a6ff" shape=box3d];
+pc1 [label="PC1\nLinux host\ngw 172.16.0.2" fillcolor="#238636" color="#3fb950"];
+pc2 [label="PC2\nLinux host\ngw 172.16.1.3" fillcolor="#238636" color="#3fb950"];
+{rank=min; r1}
+{rank=same; r2; r3}
+{rank=max; pc1; pc2}
+pc1 -- r2 [taillabel="eth1" headlabel="eth3" labeldistance=2.2];
+pc2 -- r3 [taillabel="eth1" headlabel="eth3" labeldistance=2.2];
+r1 -- r2 [taillabel="eth1" headlabel="eth1" labeldistance=2.2];
+r1 -- r3 [taillabel="eth2" headlabel="eth1" labeldistance=2.2];
+r2 -- r3 [taillabel="eth2" headlabel="eth2" labeldistance=2.2];
+mgmt [label="netlab_mgmt bridge\n192.168.121.0/24\n(eth0 on every node - management only)" shape=note fillcolor="#30363d" color="#8b949e" fontsize=10];
+
+}
