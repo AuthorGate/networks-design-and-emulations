@@ -1,0 +1,824 @@
+[
+ {
+  "id": 1,
+  "ts": 1796817733.0845509,
+  "kind": "collector_start",
+  "message": "Live collector connected: lab RUNNING (5/5)",
+  "node": null,
+  "severity": "info",
+  "data": {},
+  "source": "observed"
+ },
+ {
+  "id": 2,
+  "ts": 1796817775.5827925,
+  "kind": "ping_start",
+  "message": "Continuous ping started: PC1 -> PC2 (172.16.1.5), one probe every 100 ms (tools/icmp_probe.py inside pc1)",
+  "node": "pc1",
+  "severity": "info",
+  "data": {},
+  "source": "observed"
+ },
+ {
+  "id": 3,
+  "ts": 1796817779.886783,
+  "kind": "op_start",
+  "message": "Operation started: link-cut",
+  "node": null,
+  "severity": "info",
+  "data": {
+   "op": "link-cut"
+  },
+  "source": "operation"
+ },
+ {
+  "id": 4,
+  "ts": 1796817779.887409,
+  "kind": "link_cut",
+  "message": "R2-R3 link cut by operator: 'ip link set eth down' on R2 (carrier loss)",
+  "node": null,
+  "severity": "error",
+  "data": {
+   "mode": "link"
+  },
+  "source": "operation"
+ },
+ {
+  "id": 5,
+  "ts": 1796817779.9242358,
+  "kind": "op_end",
+  "message": "Operation link-cut: completed - R2-R3 link cut (link); monitoring convergence",
+  "node": null,
+  "severity": "ok",
+  "data": {
+   "op": "link-cut",
+   "ok": true
+  },
+  "source": "operation"
+ },
+ {
+  "id": 6,
+  "ts": 1796817779.9944222,
+  "kind": "measure_nbr_down",
+  "message": "R2 lost OSPF adjacency with R3 (state now 'absent') - 107 ms after the cut",
+  "node": "r2",
+  "severity": "error",
+  "data": {},
+  "source": "observed"
+ },
+ {
+  "id": 7,
+  "ts": 1796817779.9944222,
+  "kind": "measure_fib_alt",
+  "message": "R2 FIB to 172.16.1.0/24 switched to '172.16.1.0/24 nhid 25 via 10.1.0.1 dev eth1' - 107 ms after the cut",
+  "node": "r2",
+  "severity": "warn",
+  "data": {},
+  "source": "observed"
+ },
+ {
+  "id": 8,
+  "ts": 1796817780.1736112,
+  "kind": "iface_down",
+  "message": "R2 eth2: admin UP->DOWN, oper UP->DOWN",
+  "node": "r2",
+  "severity": "error",
+  "data": {
+   "ifname": "eth2"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 9,
+  "ts": 1796817780.1736112,
+  "kind": "fib_change",
+  "message": "R2 FIB route to 172.16.1.0/24 (PC2 LAN): via 10.1.0.10 dev eth2 -> via 10.1.0.1 dev eth1",
+  "node": "r2",
+  "severity": "warn",
+  "data": {
+   "dst": "pc2",
+   "from": "via 10.1.0.10 dev eth2",
+   "to": "via 10.1.0.1 dev eth1"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 10,
+  "ts": 1796817780.1736112,
+  "kind": "iface_down",
+  "message": "R3 eth2: admin UP->UP, oper UP->DOWN",
+  "node": "r3",
+  "severity": "error",
+  "data": {
+   "ifname": "eth2"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 11,
+  "ts": 1796817780.1736112,
+  "kind": "fib_change",
+  "message": "R3 FIB route to 172.16.0.0/24 (PC1 LAN): via 10.1.0.9 dev eth2 -> via 10.1.0.5 dev eth1",
+  "node": "r3",
+  "severity": "warn",
+  "data": {
+   "dst": "pc1",
+   "from": "via 10.1.0.9 dev eth2",
+   "to": "via 10.1.0.5 dev eth1"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 12,
+  "ts": 1796817780.1736112,
+  "kind": "ospf_down",
+  "message": "R2: OSPF neighbour R3 (10.0.0.3) Full -> Down",
+  "node": "r2",
+  "severity": "error",
+  "data": {
+   "peer": "r3",
+   "from": "Full",
+   "to": "Down"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 13,
+  "ts": 1796817780.1736112,
+  "kind": "ospf_down",
+  "message": "R3: OSPF neighbour R2 (10.0.0.2) Full -> Down",
+  "node": "r3",
+  "severity": "error",
+  "data": {
+   "peer": "r2",
+   "from": "Full",
+   "to": "Down"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 14,
+  "ts": 1796817780.1736112,
+  "kind": "path_change",
+  "message": "Forwarding path PC1->PC2 (from FIBs): PC1 > R2 > R3 > PC2 -> PC1 > R2 > R1 > R3 > PC2",
+  "node": null,
+  "severity": "warn",
+  "data": {
+   "from": [
+    "pc1",
+    "r2",
+    "r3",
+    "pc2"
+   ],
+   "to": [
+    "pc1",
+    "r2",
+    "r1",
+    "r3",
+    "pc2"
+   ]
+  },
+  "source": "observed"
+ },
+ {
+  "id": 15,
+  "ts": 1796817781.0691578,
+  "kind": "traceroute_change",
+  "message": "Traceroute PC1->PC2 path: PC1 > R2 > R3 > PC2 -> PC1 > R2 > R1 > R3 > PC2",
+  "node": null,
+  "severity": "warn",
+  "data": {
+   "from": [
+    "pc1",
+    "r2",
+    "r3",
+    "pc2"
+   ],
+   "to": [
+    "pc1",
+    "r2",
+    "r1",
+    "r3",
+    "pc2"
+   ]
+  },
+  "source": "observed"
+ },
+ {
+  "id": 16,
+  "ts": 1796817784.2182634,
+  "kind": "op_start",
+  "message": "Operation started: link-restore",
+  "node": null,
+  "severity": "info",
+  "data": {
+   "op": "link-restore"
+  },
+  "source": "operation"
+ },
+ {
+  "id": 17,
+  "ts": 1796817784.2920818,
+  "kind": "link_restore",
+  "message": "R2-R3 link restored by operator: r2 eth2 link up: ok",
+  "node": null,
+  "severity": "ok",
+  "data": {},
+  "source": "operation"
+ },
+ {
+  "id": 18,
+  "ts": 1796817784.648743,
+  "kind": "iface_up",
+  "message": "R2 eth2: admin DOWN->UP, oper DOWN->UP",
+  "node": "r2",
+  "severity": "ok",
+  "data": {
+   "ifname": "eth2"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 19,
+  "ts": 1796817784.648743,
+  "kind": "iface_up",
+  "message": "R3 eth2: admin UP->UP, oper DOWN->UP",
+  "node": "r3",
+  "severity": "ok",
+  "data": {
+   "ifname": "eth2"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 20,
+  "ts": 1796817784.648743,
+  "kind": "ospf_state",
+  "message": "R2: OSPF neighbour R3 (10.0.0.3) Down -> Init",
+  "node": "r2",
+  "severity": "info",
+  "data": {
+   "peer": "r3",
+   "from": "Down",
+   "to": "Init"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 21,
+  "ts": 1796817784.648743,
+  "kind": "ospf_state",
+  "message": "R3: OSPF neighbour R2 (10.0.0.2) Down -> Init",
+  "node": "r3",
+  "severity": "info",
+  "data": {
+   "peer": "r2",
+   "from": "Down",
+   "to": "Init"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 22,
+  "ts": 1796817785.3904471,
+  "kind": "measure_nbr_full",
+  "message": "R2-R3 OSPF adjacency FULL again - 1098 ms after restore",
+  "node": "r2",
+  "severity": "ok",
+  "data": {},
+  "source": "observed"
+ },
+ {
+  "id": 23,
+  "ts": 1796817785.3904471,
+  "kind": "measure_fib_direct",
+  "message": "R2 FIB to 172.16.1.0/24 back on the direct link '172.16.1.0/24 nhid 29 via 10.1.0.10 dev eth2' - 1098 ms after restore",
+  "node": "r2",
+  "severity": "ok",
+  "data": {},
+  "source": "observed"
+ },
+ {
+  "id": 24,
+  "ts": 1796817785.4460356,
+  "kind": "op_end",
+  "message": "Operation link-restore: completed - restored and VERIFIED: OSPF Full and R2 FIB back on the direct R2-R3 link",
+  "node": null,
+  "severity": "ok",
+  "data": {
+   "op": "link-restore",
+   "ok": true
+  },
+  "source": "operation"
+ },
+ {
+  "id": 25,
+  "ts": 1796817785.6461394,
+  "kind": "fib_change",
+  "message": "R2 FIB route to 172.16.1.0/24 (PC2 LAN): via 10.1.0.1 dev eth1 -> via 10.1.0.10 dev eth2",
+  "node": "r2",
+  "severity": "warn",
+  "data": {
+   "dst": "pc2",
+   "from": "via 10.1.0.1 dev eth1",
+   "to": "via 10.1.0.10 dev eth2"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 26,
+  "ts": 1796817785.6461394,
+  "kind": "fib_change",
+  "message": "R3 FIB route to 172.16.0.0/24 (PC1 LAN): via 10.1.0.5 dev eth1 -> via 10.1.0.9 dev eth2",
+  "node": "r3",
+  "severity": "warn",
+  "data": {
+   "dst": "pc1",
+   "from": "via 10.1.0.5 dev eth1",
+   "to": "via 10.1.0.9 dev eth2"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 27,
+  "ts": 1796817785.6461394,
+  "kind": "ospf_full",
+  "message": "R2: OSPF neighbour R3 (10.0.0.3) Init -> Full",
+  "node": "r2",
+  "severity": "ok",
+  "data": {
+   "peer": "r3",
+   "from": "Init",
+   "to": "Full"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 28,
+  "ts": 1796817785.6461394,
+  "kind": "ospf_full",
+  "message": "R3: OSPF neighbour R2 (10.0.0.2) Init -> Full",
+  "node": "r3",
+  "severity": "ok",
+  "data": {
+   "peer": "r2",
+   "from": "Init",
+   "to": "Full"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 29,
+  "ts": 1796817785.6461394,
+  "kind": "path_change",
+  "message": "Forwarding path PC1->PC2 (from FIBs): PC1 > R2 > R1 > R3 > PC2 -> PC1 > R2 > R3 > PC2",
+  "node": null,
+  "severity": "warn",
+  "data": {
+   "from": [
+    "pc1",
+    "r2",
+    "r1",
+    "r3",
+    "pc2"
+   ],
+   "to": [
+    "pc1",
+    "r2",
+    "r3",
+    "pc2"
+   ]
+  },
+  "source": "observed"
+ },
+ {
+  "id": 30,
+  "ts": 1796817787.1030338,
+  "kind": "traceroute_change",
+  "message": "Traceroute PC1->PC2 path: PC1 > R2 > R1 > R3 > PC2 -> PC1 > R2 > R3 > PC2",
+  "node": null,
+  "severity": "warn",
+  "data": {
+   "from": [
+    "pc1",
+    "r2",
+    "r1",
+    "r3",
+    "pc2"
+   ],
+   "to": [
+    "pc1",
+    "r2",
+    "r3",
+    "pc2"
+   ]
+  },
+  "source": "observed"
+ },
+ {
+  "id": 31,
+  "ts": 1796817787.8398845,
+  "kind": "op_start",
+  "message": "Operation started: link-cut",
+  "node": null,
+  "severity": "info",
+  "data": {
+   "op": "link-cut"
+  },
+  "source": "operation"
+ },
+ {
+  "id": 32,
+  "ts": 1796817787.8404462,
+  "kind": "link_cut",
+  "message": "R2-R3 link cut by operator: tc netem 100% loss on both ends (interfaces stay UP)",
+  "node": null,
+  "severity": "error",
+  "data": {
+   "mode": "silent"
+  },
+  "source": "operation"
+ },
+ {
+  "id": 33,
+  "ts": 1796817787.9249578,
+  "kind": "op_end",
+  "message": "Operation link-cut: completed - R2-R3 link cut (silent); monitoring convergence",
+  "node": null,
+  "severity": "ok",
+  "data": {
+   "op": "link-cut",
+   "ok": true
+  },
+  "source": "operation"
+ },
+ {
+  "id": 34,
+  "ts": 1796817788.1385515,
+  "kind": "netem_on",
+  "message": "R2 eth2: tc netem 100% loss applied",
+  "node": "r2",
+  "severity": "error",
+  "data": {
+   "ifname": "eth2"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 35,
+  "ts": 1796817788.1385515,
+  "kind": "netem_on",
+  "message": "R3 eth2: tc netem 100% loss applied",
+  "node": "r3",
+  "severity": "error",
+  "data": {
+   "ifname": "eth2"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 36,
+  "ts": 1796817787.950223,
+  "kind": "ping_loss",
+  "message": "PC1->PC2 probe lost - connectivity outage started",
+  "node": "pc1",
+  "severity": "error",
+  "data": {
+   "seq": 124
+  },
+  "source": "observed"
+ },
+ {
+  "id": 37,
+  "ts": 1796817791.3637679,
+  "kind": "measure_nbr_down",
+  "message": "R2 lost OSPF adjacency with R3 (state now 'absent') - 3523 ms after the cut",
+  "node": "r2",
+  "severity": "error",
+  "data": {},
+  "source": "observed"
+ },
+ {
+  "id": 38,
+  "ts": 1796817791.4303017,
+  "kind": "measure_fib_alt",
+  "message": "R2 FIB to 172.16.1.0/24 switched to '172.16.1.0/24 nhid 25 via 10.1.0.1 dev eth1' - 3590 ms after the cut",
+  "node": "r2",
+  "severity": "warn",
+  "data": {},
+  "source": "observed"
+ },
+ {
+  "id": 39,
+  "ts": 1796817791.455157,
+  "kind": "ping_recovered",
+  "message": "PC1->PC2 connectivity restored: 35 probes lost, outage ~3505 ms (+/-100 ms)",
+  "node": "pc1",
+  "severity": "ok",
+  "data": {
+   "start": 1796817787.950223,
+   "end": 1796817791.455157,
+   "lost": 35,
+   "duration_ms": 3504.9,
+   "open": false
+  },
+  "source": "observed"
+ },
+ {
+  "id": 40,
+  "ts": 1796817792.5687313,
+  "kind": "fib_change",
+  "message": "R2 FIB route to 172.16.1.0/24 (PC2 LAN): via 10.1.0.10 dev eth2 -> via 10.1.0.1 dev eth1",
+  "node": "r2",
+  "severity": "warn",
+  "data": {
+   "dst": "pc2",
+   "from": "via 10.1.0.10 dev eth2",
+   "to": "via 10.1.0.1 dev eth1"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 41,
+  "ts": 1796817792.5687313,
+  "kind": "fib_change",
+  "message": "R3 FIB route to 172.16.0.0/24 (PC1 LAN): via 10.1.0.9 dev eth2 -> via 10.1.0.5 dev eth1",
+  "node": "r3",
+  "severity": "warn",
+  "data": {
+   "dst": "pc1",
+   "from": "via 10.1.0.9 dev eth2",
+   "to": "via 10.1.0.5 dev eth1"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 42,
+  "ts": 1796817792.5687313,
+  "kind": "ospf_down",
+  "message": "R2: OSPF neighbour R3 (10.0.0.3) Full -> Down",
+  "node": "r2",
+  "severity": "error",
+  "data": {
+   "peer": "r3",
+   "from": "Full",
+   "to": "Down"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 43,
+  "ts": 1796817792.5687313,
+  "kind": "ospf_down",
+  "message": "R3: OSPF neighbour R2 (10.0.0.2) Full -> Down",
+  "node": "r3",
+  "severity": "error",
+  "data": {
+   "peer": "r2",
+   "from": "Full",
+   "to": "Down"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 44,
+  "ts": 1796817792.5687313,
+  "kind": "path_change",
+  "message": "Forwarding path PC1->PC2 (from FIBs): PC1 > R2 > R3 > PC2 -> PC1 > R2 > R1 > R3 > PC2",
+  "node": null,
+  "severity": "warn",
+  "data": {
+   "from": [
+    "pc1",
+    "r2",
+    "r3",
+    "pc2"
+   ],
+   "to": [
+    "pc1",
+    "r2",
+    "r1",
+    "r3",
+    "pc2"
+   ]
+  },
+  "source": "observed"
+ },
+ {
+  "id": 45,
+  "ts": 1796817793.1426675,
+  "kind": "traceroute_change",
+  "message": "Traceroute PC1->PC2 path: PC1 > R2 > R3 > PC2 -> PC1 > R2 > R1 > R3 > PC2",
+  "node": null,
+  "severity": "warn",
+  "data": {
+   "from": [
+    "pc1",
+    "r2",
+    "r3",
+    "pc2"
+   ],
+   "to": [
+    "pc1",
+    "r2",
+    "r1",
+    "r3",
+    "pc2"
+   ]
+  },
+  "source": "observed"
+ },
+ {
+  "id": 46,
+  "ts": 1796817793.7143645,
+  "kind": "op_start",
+  "message": "Operation started: link-restore",
+  "node": null,
+  "severity": "info",
+  "data": {
+   "op": "link-restore"
+  },
+  "source": "operation"
+ },
+ {
+  "id": 47,
+  "ts": 1796817793.7514482,
+  "kind": "link_restore",
+  "message": "R2-R3 link restored by operator: r2 eth2 link up: ok; r2 eth2 netem removed: ok; r3 eth2 netem removed: ok",
+  "node": null,
+  "severity": "ok",
+  "data": {},
+  "source": "operation"
+ },
+ {
+  "id": 48,
+  "ts": 1796817794.3783762,
+  "kind": "measure_nbr_full",
+  "message": "R2-R3 OSPF adjacency FULL again - 627 ms after restore",
+  "node": "r2",
+  "severity": "ok",
+  "data": {},
+  "source": "observed"
+ },
+ {
+  "id": 49,
+  "ts": 1796817794.3783762,
+  "kind": "measure_fib_direct",
+  "message": "R2 FIB to 172.16.1.0/24 back on the direct link '172.16.1.0/24 nhid 29 via 10.1.0.10 dev eth2' - 627 ms after restore",
+  "node": "r2",
+  "severity": "ok",
+  "data": {},
+  "source": "observed"
+ },
+ {
+  "id": 50,
+  "ts": 1796817794.4320495,
+  "kind": "op_end",
+  "message": "Operation link-restore: completed - restored and VERIFIED: OSPF Full and R2 FIB back on the direct R2-R3 link",
+  "node": null,
+  "severity": "ok",
+  "data": {
+   "op": "link-restore",
+   "ok": true
+  },
+  "source": "operation"
+ },
+ {
+  "id": 51,
+  "ts": 1796817794.6220968,
+  "kind": "netem_off",
+  "message": "R2 eth2: tc netem 100% loss removed",
+  "node": "r2",
+  "severity": "ok",
+  "data": {
+   "ifname": "eth2"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 52,
+  "ts": 1796817794.6220968,
+  "kind": "fib_change",
+  "message": "R2 FIB route to 172.16.1.0/24 (PC2 LAN): via 10.1.0.1 dev eth1 -> via 10.1.0.10 dev eth2",
+  "node": "r2",
+  "severity": "warn",
+  "data": {
+   "dst": "pc2",
+   "from": "via 10.1.0.1 dev eth1",
+   "to": "via 10.1.0.10 dev eth2"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 53,
+  "ts": 1796817794.6220968,
+  "kind": "netem_off",
+  "message": "R3 eth2: tc netem 100% loss removed",
+  "node": "r3",
+  "severity": "ok",
+  "data": {
+   "ifname": "eth2"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 54,
+  "ts": 1796817794.6220968,
+  "kind": "fib_change",
+  "message": "R3 FIB route to 172.16.0.0/24 (PC1 LAN): via 10.1.0.5 dev eth1 -> via 10.1.0.9 dev eth2",
+  "node": "r3",
+  "severity": "warn",
+  "data": {
+   "dst": "pc1",
+   "from": "via 10.1.0.5 dev eth1",
+   "to": "via 10.1.0.9 dev eth2"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 55,
+  "ts": 1796817794.6220968,
+  "kind": "ospf_full",
+  "message": "R2: OSPF neighbour R3 (10.0.0.3) Down -> Full",
+  "node": "r2",
+  "severity": "ok",
+  "data": {
+   "peer": "r3",
+   "from": "Down",
+   "to": "Full"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 56,
+  "ts": 1796817794.6220968,
+  "kind": "ospf_full",
+  "message": "R3: OSPF neighbour R2 (10.0.0.2) Down -> Full",
+  "node": "r3",
+  "severity": "ok",
+  "data": {
+   "peer": "r2",
+   "from": "Down",
+   "to": "Full"
+  },
+  "source": "observed"
+ },
+ {
+  "id": 57,
+  "ts": 1796817794.6220968,
+  "kind": "path_change",
+  "message": "Forwarding path PC1->PC2 (from FIBs): PC1 > R2 > R1 > R3 > PC2 -> PC1 > R2 > R3 > PC2",
+  "node": null,
+  "severity": "warn",
+  "data": {
+   "from": [
+    "pc1",
+    "r2",
+    "r1",
+    "r3",
+    "pc2"
+   ],
+   "to": [
+    "pc1",
+    "r2",
+    "r3",
+    "pc2"
+   ]
+  },
+  "source": "observed"
+ },
+ {
+  "id": 58,
+  "ts": 1796817797.2706301,
+  "kind": "ping_stop",
+  "message": "Continuous ping stopped: sent 217, received 182, lost 35 (16.129%)",
+  "node": "pc1",
+  "severity": "info",
+  "data": {},
+  "source": "observed"
+ },
+ {
+  "id": 59,
+  "ts": 1796817799.1741245,
+  "kind": "traceroute_change",
+  "message": "Traceroute PC1->PC2 path: PC1 > R2 > R1 > R3 > PC2 -> PC1 > R2 > R3 > PC2",
+  "node": null,
+  "severity": "warn",
+  "data": {
+   "from": [
+    "pc1",
+    "r2",
+    "r1",
+    "r3",
+    "pc2"
+   ],
+   "to": [
+    "pc1",
+    "r2",
+    "r3",
+    "pc2"
+   ]
+  },
+  "source": "observed"
+ }
+]

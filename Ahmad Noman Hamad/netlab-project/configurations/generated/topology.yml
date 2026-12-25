@@ -1,0 +1,96 @@
+# =============================================================================
+#  Sh!Va Network Automation Lab - netlab topology (Infrastructure as Code)
+#  Project : Network Automation, Dynamic Routing and Failover Analysis Using
+#            netlab, Containerlab, FRRouting and OSPF
+#  Student : Ahmad Noman Hamad
+#  Major   : Network and Information Security - An-Najah National University
+#  Supervisor: Dr. Jehad Hamamreh
+#  Tooling : netlab (https://github.com/ipspace/netlab) + containerlab provider
+#
+#  This single file is the source of truth. netlab reads it and generates:
+#    - clab.yml            (containerlab topology)
+#    - hosts.yml/ansible.cfg (Ansible inventory)
+#    - host_vars/ group_vars/ (per-device data)
+#    - node_files/         (rendered FRR / Linux configuration scripts)
+#    - netlab.snapshot.yml (fully expanded data model, incl. IP addressing)
+# =============================================================================
+
+name: shiva                     # Lab name -> container names clab-shiva-<node>
+provider: clab                  # Use containerlab as the virtualization provider
+
+defaults.device: frr            # Default network OS for nodes without 'device'
+
+# Pin images explicitly (netlab 26.10 tested defaults) for repeatable deployments
+defaults.devices.frr.clab.image: quay.io/frrouting/frr:10.7.1
+defaults.devices.linux.clab.image: python:3.13-alpine
+
+# IPv4-only addressing: point-to-point /30 links, /24 host LANs, /32 loopbacks
+addressing:
+  loopback:
+    ipv4: 10.0.0.0/24
+    ipv6: False
+  p2p:
+    ipv4: 10.1.0.0/16
+    prefix: 30
+    ipv6: False
+  lan:
+    ipv4: 172.16.0.0/16
+    prefix: 24
+    ipv6: False
+
+groups:
+  routers:
+    members: [ r1, r2, r3 ]
+    module: [ ospf ]            # Configure OSPF only on the routers
+    device: frr
+  hosts:
+    members: [ pc1, pc2 ]
+    device: linux               # Plain Linux end hosts (no routing protocol)
+
+ospf:
+  area: 0.0.0.0                 # Single backbone area (Area 0)
+  timers:                       # Faster than default (10/40) to speed convergence
+    hello: 1
+    dead: 4
+
+nodes:
+  r1:
+  r2:
+  r3:
+  pc1:
+  pc2:
+
+links:
+# --- Router core triangle (redundant paths) ---------------------------------
+- r1-r2
+- r1-r3
+- r2-r3
+# --- Host access LANs --------------------------------------------------------
+- pc1-r2
+- pc2-r3
+
+# --- Native netlab validation tests (run with: netlab validate) -------------
+validate:
+  ospf_adj_r1:
+    description: R1 OSPF adjacency with R2
+    nodes: [ r1 ]
+    wait: 30
+    wait_msg: Waiting for OSPF adjacencies
+    plugin: ospf_neighbor(nodes.r2.ospf.router_id)
+  ospf_adj_r1_r3:
+    description: R1 OSPF adjacency with R3
+    nodes: [ r1 ]
+    plugin: ospf_neighbor(nodes.r3.ospf.router_id)
+  ospf_adj_r2_r3:
+    description: R2 OSPF adjacency with R3
+    nodes: [ r2 ]
+    plugin: ospf_neighbor(nodes.r3.ospf.router_id)
+  ping_pc1_pc2:
+    description: End-to-end ping PC1 -> PC2
+    nodes: [ pc1 ]
+    wait: 20
+    plugin: ping('pc2')
+  ping_pc2_pc1:
+    description: End-to-end ping PC2 -> PC1
+    nodes: [ pc2 ]
+    plugin: ping('pc1')

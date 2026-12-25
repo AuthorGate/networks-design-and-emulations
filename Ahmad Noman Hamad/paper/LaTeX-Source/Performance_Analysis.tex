@@ -1,0 +1,185 @@
+\section{Experimental Results}
+\label{sec:5}
+
+\subsection{Deployment and Validation (RQ1)}
+\label{sec:5a}
+From \texttt{topology.yml} alone, netlab generated all addresses of
+Table~\ref{tab:ip}, the \myFRR{} and host configurations and the
+containerlab topology, and \texttt{start.sh} brought the laboratory to a
+fully converged state. On 2026-12-09 a cold start after a \myVM{} boot
+completed with ``All \myOSPF{} adjacencies are FULL'' and \texttt{status.sh}
+reported RUNNING (5/5), 2/2 FULL neighbours on every router and
+reachability in both directions. The last complete validation run
+(2026-11-28) passed 18/18 project checks and 5/5 native
+\texttt{netlab validate} tests. Test T17 confirmed that 50 pings from PC1 to
+PC2 incremented the R2 \texttt{eth2} transmit and the R3 \texttt{eth2}
+receive counters by 51 packets each while the management interface counted
+zero, i.e., the test traffic used the intended data-plane path.
+Fig.~\ref{fig:term} shows the routing state of R2 captured from the
+running laboratory: both neighbours are \texttt{Full/-} and the PC2 LAN is
+reached via 10.1.0.10 (R3) with metric~20.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{Figures/fig-terminal-ospf-neighbors-routes-r2.png}
+\caption{R2 \myOSPF{} neighbours and \myOSPF{} routes, rendered from the
+command output captured over \mySSH{} on 2026-12-09 (text not edited).}
+\label{fig:term}
+\end{figure}
+
+\subsection{Physical versus Silent Failure (RQ2)}
+\label{sec:5b}
+Table~\ref{tab:runs} lists all \nRuns{} completed runs of the project
+(\nLink{} physical, \nSilent{} silent); no completed run was excluded.
+Table~\ref{tab:stats} summarises them, and Fig.~\ref{fig:cmp} shows every run. In every run the traffic was
+rerouted through R1, and the before/during \texttt{traceroute}s confirm the
+path change from PC1$\to$R2$\to$R3$\to$PC2 to PC1$\to$R2$\to$R1$\to$R3$\to$PC2.
+
+\input{table_runs}
+\input{table_stats}
+
+\textbf{Physical failure.} A physical failure cost one probe in 10 runs and
+two probes in 2 runs, i.e., an outage of 20--38.2\,ms (median 20\,ms) at a
+resolution of $\pm$20\,ms. R2's \myFIB{} switched to the R1 next hop
+68.8--127.4\,ms after the logged event. Because this figure contains the
+50--65\,ms command start-up latency, the actual convergence after carrier
+loss is estimated to be below about 80\,ms (\myFIB{} time minus the
+latency), consistent with the 1--2 lost probes. This is an estimate, not a
+direct measurement. The polled detection time (median 132.3\,ms) is larger than the
+event-driven \myFIB{} time because of its 45--93\,ms polling period.
+
+\textbf{Silent failure.} A silent failure cost 164--195 probes, i.e., an
+outage of 3280.1--3899.5\,ms (median 3502.8\,ms). All five values lie in
+the window $(3, 4]$\,s predicted by (\ref{eq:1}) for $\myTH{}=1$\,s and
+$\myTD{}=4$\,s (Fig.~\ref{fig:cmp}(b)). The neighbour loss and the \myFIB{}
+change on R2 coincide within about 20\,ms in every silent run, which shows that
+once the Dead timer fires, flooding, \mySPF{} and the \myFIB{} update add
+only a small fraction to the outage. The silent failure therefore caused,
+by median, about 175 times the outage of a physical failure of the same
+link, and the difference is explained by failure detection alone.
+
+As a consistency check with (\ref{eq:1}), an outage of 3280.1--3899.5\,ms implies a last Hello
+approximately 0.1--0.7\,s before the fault, which is within one Hello
+interval. This timing is a theoretical inference that neglects the small
+\mySPF{} and \myFIB{} terms; it was not measured directly.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig-results-comparison.pdf}
+\caption{Results of all \nRuns{} recorded runs; each marker is one run and
+horizontal lines are medians. (a)~Traffic outage of both failure modes.
+(b)~Silent outages compared with the predicted detection window
+$\myTD{}-\myTH{}<\myTdet{}\le\myTD{}$. (c)~Time until R2's \myFIB{} moved to the
+backup path and back to the direct path; these values are upper bounds that
+include 50--65\,ms of command latency.}
+\label{fig:cmp}
+\end{figure*}
+
+Fig.~\ref{fig:timeline} plots every probe of one representative run of
+each mode. Outside the outage window the \myRTT{} stayed below about
+0.4\,ms for most probes; the mean \myRTT{} during the failure phase
+(0.163--0.383\,ms) did not differ noticeably from the phase before the
+failure, so the one additional hop via R1 had no measurable effect at
+this scale.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig-probe-timelines.pdf}
+\caption{Probe timelines of two representative runs, one probe every 20\,ms.
+(a)~Physical failure: 2 lost probes. (b)~Silent failure: 182 lost probes
+(3638.9\,ms). Red markers and shading show lost probes. Twelve replies in~(a) with an
+\myRTT{} between 1.6 and 4.4\,ms lie above the axis limit.}
+\label{fig:timeline}
+\end{figure*}
+
+\textbf{Recovery.} Fig.~\ref{fig:cmp}(c) compares failover with recovery. After a physical failure, the adjacency and the direct
+route returned after about 1.1\,s (FIB restore 1069.4--1139.3\,ms in 11 of
+12 runs) without any probe loss, because the alternative path remained
+valid while the adjacency re-formed; this is in the order of one Hello
+interval plus database exchange. One run (130840) needed 5114.8\,ms; its
+capture shows that R2 re-originated its router-\myLSA{} about 5\,s after
+the link came up. The cause was not identified, and a repetition after a
+controlled restart gave a normal 1.14\,s. Silent-failure recovery varied
+between 251.3 and 1377.2\,ms, depending on when the next Hello arrived after
+the \texttt{netem} discipline was removed.
+
+\subsection{Packet-Level Evidence}
+\label{sec:5c}
+The captures of silent run 132349 on R1 contain 100 \myOSPF{} Hello
+packets per interface over 49\,s, sent to 224.0.0.5 with IP TTL~1 and an
+average spacing of 1.001\,s, and the Hello packets carry ``Hello Timer 1s,
+Dead Timer 4s''. When R2 lost the adjacency it flooded a new router-\myLSA{}
+(sequence 0x8000000d) in an LS-Update, acknowledged by LS-Ack, and
+\myICMP{} echo traffic between 172.16.0.4 and 172.16.1.5 appeared on R1's
+interfaces, confirming the transit via R1 at packet level.
+
+\subsection{Live Observation through the Dashboard (RQ3)}
+\label{sec:5d}
+To verify that the dashboard reflects the real laboratory, one physical and
+one silent cut were performed through its Live Mode on 2026-12-09
+(Fig.~\ref{fig:story}). These are single
+demonstration observations with a 100\,ms probe and $\approx$67\,ms
+polling; they are reported separately and are not merged with
+Table~\ref{tab:runs}. For the physical cut the backend observed the
+neighbour loss and the \myFIB{} change 107\,ms after the cut and the
+verified restoration after 1098\,ms. For the silent cut it observed
+neighbour loss after 3523\,ms, the \myFIB{} change after 3590\,ms, a
+traffic outage of 3505\,ms ($\pm$100\,ms) and restoration after 627\,ms.
+Both observations agree with the recorded runs. Fig.~\ref{fig:story}(c)
+shows a useful teaching moment: two seconds into the silent failure
+the link is still up and \myOSPF{} still reports FULL, so R2's \myFIB{}
+still points at the dead link and traffic is black-holed.
+
+\begin{figure*}[!t]
+\centering
+\newcommand{\story}[2]{\begin{minipage}[t]{0.488\textwidth}\centering
+\includegraphics[width=\linewidth]{Figures/#1}\\[1pt]{\footnotesize #2}\end{minipage}}
+\story{fig-story-a-primary.png}{(a) Primary path via R2--R3, here after link restoration}\hfill
+\story{fig-story-b-physical.png}{(b) Physical failure: LINK DOWN, path via R1}\\[5pt]
+\story{fig-story-c-silent-progress.png}{(c) Silent failure after about 2\,s: OSPF still FULL}\hfill
+\story{fig-story-d-silent-rerouted.png}{(d) Silent failure after the Dead interval: path via R1}
+\caption{Live Mode screenshots of the failure experiments (2026-12-09), cropped.
+In~(c) the interfaces are up and the \myFIB{} still uses the failed link, so
+traffic is lost. In~(b) and~(d) the new path is confirmed by the router
+\myFIB{}s and \texttt{traceroute}.}
+\label{fig:story}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.86\textwidth]{Figures/fig-results-table.png}
+\caption{Results \& Evidence view of the dashboard: medians over all runs
+and the table of the 17 recorded runs read from \texttt{results/failover/}.
+(The dashboard's median for an even sample takes the lower middle value;
+Table~\ref{tab:stats} uses the conventional median.)}
+\label{fig:results}
+\end{figure*}
+
+\subsection{Comparative Analysis}
+\label{sec:5e}
+Table~\ref{tab:theory} compares the measurements with the expectations of
+Sect.~\ref{sec:4e}. Using the \myOSPF{} default timers (10\,s/40\,s) the same
+analysis would predict a silent-failure detection window of 30--40\,s; this
+value is a theoretical expectation and was not measured. Conversely, a
+liveness protocol such as \myBFD{}~\cite{RFC5880} is designed to detect
+such failures in sub-second time and is the standard remedy; it was not
+evaluated here.
+
+\begin{table}[htbp]
+\centering
+\caption{Theoretical expectation versus measurement.}
+\label{tab:theory}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lll}
+\toprule
+\textbf{Quantity} & \textbf{Expectation} & \textbf{Measured} \\
+\midrule
+Physical outage & tens of ms & 20--38.2\,ms \\
+Silent outage & $\myTD{}-\myTH{}<\myTdet{}\le\myTD{}$: 3--4\,s & 3280.1--3899.5\,ms \\
+Silent, default timers & 30--40\,s & not measured \\
+Hello spacing & 1\,s & 1.001\,s (PCAP) \\
+Path cost (primary/backup) & 20 / 30 & 20 (route table) \\
+\bottomrule
+\end{tabular}
+\end{table}

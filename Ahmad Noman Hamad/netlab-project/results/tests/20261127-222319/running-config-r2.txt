@@ -1,0 +1,54 @@
+Building configuration...
+
+Current configuration:
+!
+frr version 10.7.1_git
+frr defaults datacenter
+hostname r2
+log file /var/log/frr/frr.log informational
+service integrated-vtysh-config
+!
+vrf mgmt
+exit-vrf
+!
+interface eth1
+ description r2 -> r1
+ ip address 10.1.0.2/30
+ ip ospf area 0.0.0.0
+ ip ospf dead-interval 4
+ ip ospf hello-interval 1
+ ip ospf network point-to-point
+exit
+!
+interface eth2
+ description r2 -> r3
+ ip address 10.1.0.9/30
+ ip ospf area 0.0.0.0
+ ip ospf dead-interval 4
+ ip ospf hello-interval 1
+ ip ospf network point-to-point
+exit
+!
+interface eth3
+ description r2 -> pc1 [stub]
+ ip address 172.16.0.2/24
+ ip ospf area 0.0.0.0
+ ip ospf dead-interval 4
+ ip ospf hello-interval 1
+ ip ospf network point-to-point
+ ip ospf passive
+exit
+!
+interface lo
+ ip address 10.0.0.2/32
+ ip ospf area 0.0.0.0
+exit
+!
+router ospf
+ ospf router-id 10.0.0.2
+ timers throttle spf 10 50 500
+ timers throttle lsa all 100
+ timers lsa min-arrival 100
+exit
+!
+end

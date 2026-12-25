@@ -1,0 +1,73 @@
+\documentclass[a4paper,10pt]{IEEEtran}
+\newcommand{\DocTitleText}{\myShiva{}: A Reproducible Network Automation and Resilience Testing Framework Using netlab, Containerlab, and \myOSPF{}}
+\newcommand{\DocAuthorBlock}{\IEEEauthorblockA{Ahmad Noman Hamad}}
+\newcommand{\DocAffiliation}{\IEEEauthorblockN{Network and Information Security, An-Najah National University, Nablus, Palestine}}
+\newcommand{\DocEmails}{Supervisor: Dr.~Jehad Hamamreh}
+
+
+\usepackage{silence}
+\WarningFilter{latex}{Command \showhyphens has changed}
+\WarningFilter{caption}{Unknown document class}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{balance}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\let\labelindent\relax
+\usepackage{mathtools,bm}
+\usepackage{array,multirow,booktabs}
+\usepackage{lipsum}
+\usepackage{hyphenat}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{psfrag}
+\usepackage{enumitem}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+
+\input{My DEF}
+
+\microtypesetup{stretch=20,shrink=20}
+\color{black!80}
+\makeatletter
+\def\tablename{Table}
+\makeatother
+\setlength{\columnsep}{16pt}
+
+
+% Graphical abstract, placed below the title block with IEEEtran's own hook
+\IEEEaftertitletext{\vspace{-0.6\baselineskip}\begin{minipage}{\textwidth}
+\centering\includegraphics[width=\textwidth]{Figures/graphical-abstract.pdf}\\[3pt]
+\parbox{\textwidth}{\footnotesize\textbf{Graphical abstract.} \myShiva{} builds a
+redundant \myOSPF{} network from one declarative file, injects a physical or a
+silent failure on the R2--R3 link, measures the traffic outage and verifies the
+return to the primary path.}
+\end{minipage}\vspace{1.1\baselineskip}}
+
+\begin{document}
+
+\title{\DocTitleText}
+\author{\DocAuthorBlock\\\DocAffiliation\\\DocEmails}
+
+\maketitle
+\pagestyle{empty}
+\thispagestyle{empty}
+
+\input{Abstract}
+\setlength{\parskip}{1.5pt plus 1pt}
+\input{Introduction}
+\input{Related_Work}
+\input{System_Description}
+\input{Methodology}
+\input{Performance_Analysis}
+\input{Discussion}
+\input{CONCLUSIONS}
+
+\bibliographystyle{IEEEtran}
+\bibliography{References}
+
+\setlength{\parskip}{0pt plus 1pt}
+\input{Appendix_Reproduction}
+\end{document}

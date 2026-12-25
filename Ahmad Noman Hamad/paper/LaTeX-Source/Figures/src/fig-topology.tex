@@ -1,0 +1,25 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[ip/.style={font=\tiny\ttfamily,inner sep=1pt,fill=white},sub/.style={font=\tiny,inner sep=1.2pt,text=mut,fill=white}]
+\node[rtr] (r1) at (0,2.7) {R1}; \node[rtr] (r2) at (-2.7,0) {R2}; \node[rtr] (r3) at (2.7,0) {R3};
+\node[host] (pc1) at (-2.7,-2) {PC1}; \node[host] (pc2) at (2.7,-2) {PC2};
+\node[font=\tiny\ttfamily,above=0pt of r1] {lo 10.0.0.1};
+\node[font=\tiny\ttfamily,left=0pt of r2,align=right] {lo\\10.0.0.2}; \node[font=\tiny\ttfamily,right=0pt of r3,align=left] {lo\\10.0.0.3};
+\draw[mut,line width=.9pt] (r2)--(r1)--(r3);
+\draw[prim,line width=2.2pt] (pc1)--(r2)--(r3)--(pc2);
+\node[ip] at ($(r2)!.24!(r1)$) {eth1 .2}; \node[ip] at ($(r1)!.24!(r2)$) {eth1 .1};
+\node[ip] at ($(r3)!.24!(r1)$) {eth1 .6}; \node[ip] at ($(r1)!.24!(r3)$) {eth2 .5};
+\node[sub] at ($(r2)!.5!(r1)$) {10.1.0.0/30}; \node[sub] at ($(r3)!.5!(r1)$) {10.1.0.4/30};
+\node[ip] at ($(r2)!.2!(r3)$) {eth2 .9}; \node[ip] at ($(r3)!.2!(r2)$) {eth2 .10};
+\node[sub,below=2pt] at ($(r2)!.5!(r3)$) {10.1.0.8/30};
+\node[font=\tiny\bfseries,text=fail,above=2pt] at ($(r2)!.5!(r3)$) {link under test};
+\node[ip,right=3pt] at ($(r2)!.36!(pc1)$) {eth3 .2}; \node[ip,right=3pt] at ($(pc1)!.24!(r2)$) {eth1 .4};
+\node[ip,left=3pt] at ($(r3)!.36!(pc2)$) {eth3 .3}; \node[ip,left=3pt] at ($(pc2)!.24!(r3)$) {eth1 .5};
+\node[sub,left=3pt] at ($(r2)!.55!(pc1)$) {172.16.0.0/24}; \node[sub,right=3pt] at ($(r3)!.55!(pc2)$) {172.16.1.0/24};
+\draw[-{Latex[length=2mm]},back,dashed,line width=1.3pt] ($(r2)+(-.35,.6)$)--($(r1)+(-.75,.1)$);
+\draw[-{Latex[length=2mm]},back,dashed,line width=1.3pt] ($(r1)+(.75,.1)$)--($(r3)+(.35,.6)$);
+\draw[prim,line width=2.2pt] (-3.9,-2.75)--++(.6,0) node[right,font=\tiny,text=ink]{Primary: PC1\,$\to$\,R2\,$\to$\,R3\,$\to$\,PC2 (OSPF cost 20)};
+\draw[back,dashed,line width=1.3pt] (-3.9,-3.1)--++(.6,0) node[right,font=\tiny,text=ink]{Backup: PC1\,$\to$\,R2\,$\to$\,R1\,$\to$\,R3\,$\to$\,PC2 (OSPF cost 30)};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,1 @@
+OSPF debug logging (event/lsa generate/nsm/ism) was enabled temporarily on r2 and r3 during failover trials 2-5 (link) and the silent-mode run, then removed. Trial 1 (20261127-130840-link) ran without debug logging.

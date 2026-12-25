@@ -1,0 +1,47 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figstyle}
+\begin{document}
+\newcommand{\seg}[5]{\fill[#4!#5] (#1,#3-.21) rectangle (#2,#3+.21);\draw[white,line width=.8pt] (#1,#3-.21) rectangle (#2,#3+.21);}
+\newcommand{\lab}[4]{\node[font=\tiny,text=#4] at (#1,#2) {#3};}
+\begin{tikzpicture}
+% ---- physical ----
+\begin{scope}
+\draw[panel] (-1.75,-3.95) rectangle (7.05,2.35);
+\node[font=\footnotesize\bfseries,text=phys,anchor=west] at (-1.6,2.02) {(a) Physical failure: carrier loss};
+\node[rtr] (a) at (.2,1.05) {R2}; \node[rtr] (b) at (5,1.05) {R3};
+\draw[prim,line width=1.8pt] (a)--(2.1,1.05); \draw[prim,line width=1.8pt] (3.1,1.05)--(b);
+\draw[fail,line width=1.6pt] (2.4,.85)--(2.8,1.25) (2.4,1.25)--(2.8,.85);
+\node[font=\tiny,below=0pt] at (2.6,.75) {\texttt{ip link set eth2 down}: the kernel sees the fault};
+\foreach \y/\t in {-.3/Interface,-.85/OSPF state,-1.4/R2 next hop,-1.95/User traffic} \node[font=\tiny,anchor=east] at (-.35,\y) {\t};
+\seg{-.2}{2}{-.3}{prim}{75}\seg{2}{6.9}{-.3}{fail}{75}
+\seg{-.2}{2.35}{-.85}{prim}{75}\seg{2.35}{6.9}{-.85}{fail}{75}
+\seg{-.2}{2.8}{-1.4}{prim}{75}\seg{2.8}{6.9}{-1.4}{back}{75}
+\seg{-.2}{2}{-1.95}{prim}{75}\seg{2}{2.8}{-1.95}{fail}{75}\seg{2.8}{6.9}{-1.95}{back}{75}
+\lab{.9}{-.3}{up}{white}\lab{4.5}{-.3}{down}{white}\lab{.9}{-.85}{FULL}{white}\lab{4.6}{-.85}{down (immediate event)}{white}
+\lab{.9}{-1.4}{R3 (direct)}{white}\lab{4.8}{-1.4}{R1 (backup)}{white}\lab{.9}{-1.95}{delivered}{white}\lab{2.4}{-1.95}{lost}{white}\lab{4.8}{-1.95}{delivered via R1}{white}
+\draw[dashed,line width=.7pt] (2,0)--(2,-2.35) node[below,font=\tiny]{fault};
+\draw[dashed,line width=.7pt] (2.8,0)--(2.8,-2.35); \node[font=\tiny,anchor=north west] at (2.7,-2.35) {rerouted};
+\node[box=phys,text width=78mm] at (2.65,-3.3) {Detection by kernel link-down notification\\\textbf{Median outage 20\,ms} (1--2 lost probes, \textit{n}\,=\,12)};
+\end{scope}
+% ---- silent ----
+\begin{scope}[xshift=9.05cm]
+\draw[panel] (-1.75,-3.95) rectangle (7.05,2.35);
+\node[font=\footnotesize\bfseries,text=sil!85!black,anchor=west] at (-1.6,2.02) {(b) Silent failure: 100\,\% loss, link stays up};
+\node[rtr] (a) at (.2,1.05) {R2}; \node[rtr] (b) at (5,1.05) {R3};
+\draw[prim,line width=1.8pt] (a)--(b);
+\node[fill=pan,draw=sil,line width=.8pt,rounded corners=1.5pt,font=\tiny,inner sep=2pt] at (2.6,1.05) {packets discarded};
+\node[font=\tiny,below=0pt] at (2.6,.75) {\texttt{tc netem loss 100\%}: no event is raised};
+\foreach \y/\t in {-.3/Interface,-.85/OSPF state,-1.4/R2 next hop,-1.95/User traffic} \node[font=\tiny,anchor=east] at (-.35,\y) {\t};
+\seg{-.2}{6.9}{-.3}{prim}{75}
+\seg{-.2}{1.2}{-.85}{prim}{75}\seg{1.2}{5}{-.85}{sil}{85}\seg{5}{6.9}{-.85}{fail}{75}
+\seg{-.2}{1.2}{-1.4}{prim}{75}\seg{1.2}{5.2}{-1.4}{sil}{85}\seg{5.2}{6.9}{-1.4}{back}{75}
+\seg{-.2}{1.2}{-1.95}{prim}{75}\seg{1.2}{5.2}{-1.95}{fail}{75}\seg{5.2}{6.9}{-1.95}{back}{75}
+\lab{3.3}{-.3}{up (unchanged throughout)}{white}\lab{.5}{-.85}{FULL}{white}\lab{3.1}{-.85}{still FULL, Dead timer running}{ink}\lab{5.95}{-.85}{down}{white}
+\lab{.5}{-1.4}{R3}{white}\lab{3.2}{-1.4}{still R3 (stale route)}{ink}\lab{6.05}{-1.4}{R1 (backup)}{white}
+\lab{.5}{-1.95}{delivered}{white}\lab{3.2}{-1.95}{lost (black hole)}{white}\lab{6.05}{-1.95}{via R1}{white}
+\draw[dashed,line width=.7pt] (1.2,0)--(1.2,-2.35) node[below,font=\tiny]{fault};
+\draw[dashed,line width=.7pt] (5,0)--(5,-2.35) node[below,font=\tiny]{Dead timer expires};
+\node[box=sil,text width=78mm] at (2.65,-3.3) {Detection only after missing Hello packets (3--4\,s)\\\textbf{Median outage 3502.8\,ms} (164--195 lost probes, \textit{n}\,=\,5)};
+\end{scope}
+\end{tikzpicture}
+\end{document}

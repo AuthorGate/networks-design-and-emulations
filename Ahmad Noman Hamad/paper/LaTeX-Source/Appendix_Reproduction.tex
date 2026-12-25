@@ -1,0 +1,107 @@
+\appendices
+\section{Reproduction Procedure}
+\label{app:repro}
+The following commands were checked against the project on 2026-12-09.
+\texttt{<VM-IP>} is the address of the Ubuntu \myVM{} (192.168.244.132 at
+the time of writing; it can change after a reboot). The complete guide with
+expected outputs and troubleshooting is provided as a separate
+\emph{Reproduction Guide}.
+
+\textbf{A. Prerequisites.} Ubuntu \myVM{} with Docker Engine and
+containerlab (0.79.0 used; netlab 26.10 needs $\ge$0.75), Python~3,
+Internet access for the first image download, and an \mySSH{} client on the
+workstation. The user must be in the \texttt{docker} group (one time, then
+log in again):
+
+\begin{scriptsize}
+\begin{verbatim}
+sudo usermod -aG docker shiva
+\end{verbatim}
+\end{scriptsize}
+
+\textbf{B. VM address and connection} (VM console, then Windows):
+
+\begin{scriptsize}
+\begin{verbatim}
+ip -4 -o addr show scope global    # VM console
+ssh shiva@<VM-IP>                  # Windows
+\end{verbatim}
+\end{scriptsize}
+
+\textbf{C. Install, deploy and validate} (on the \myVM{}):
+
+\begin{scriptsize}
+\begin{verbatim}
+cd ~/Ahmad-Netlab-Project
+./scripts/setup.sh     # venv, netlab 26.10, create
+./scripts/start.sh     # deploy, wait for OSPF FULL
+./scripts/status.sh    # expect RUNNING (5/5)
+./scripts/test.sh      # 18 checks
+\end{verbatim}
+\end{scriptsize}
+
+\textbf{D. Verify routing manually:}
+
+\begin{scriptsize}
+\begin{verbatim}
+docker exec clab-shiva-r2 vtysh \
+   -c "show ip ospf neighbor"
+docker exec clab-shiva-r2 vtysh \
+   -c "show ip route ospf"
+docker exec clab-shiva-pc1 traceroute -n 172.16.1.5
+docker exec clab-shiva-pc1 ping -c 4 172.16.1.5
+\end{verbatim}
+\end{scriptsize}
+Expected: two \texttt{Full/-} neighbours; 172.16.1.0/24 via 10.1.0.10
+with metric 20; hops 172.16.0.2, 10.1.0.10, 172.16.1.5.
+
+\textbf{E. Failure experiments and captures:}
+
+\begin{scriptsize}
+\begin{verbatim}
+./scripts/failover.sh --mode link --capture
+./scripts/failover.sh --mode silent
+./scripts/capture.sh -d 20
+cat results/failover/latest-link/summary.md
+cat results/failover/latest-silent/summary.md
+\end{verbatim}
+\end{scriptsize}
+Each run takes about 50\,s and always restores the link. Interpret
+\texttt{summary.md} with the precision notes it contains.
+
+\textbf{F. Web dashboard:}
+
+\begin{scriptsize}
+\begin{verbatim}
+./web-dashboard/install.sh   # first time only
+./web-dashboard/start.sh     # token + tunnel cmd
+# Windows PowerShell, keep the window open:
+ssh -N -L 8088:127.0.0.1:8088 shiva@<VM-IP>
+# browser: http://127.0.0.1:8088 -> token -> Live
+\end{verbatim}
+\end{scriptsize}
+The access token is printed by \texttt{start.sh} and stored on the \myVM{};
+it must not be shared, photographed or committed:
+
+\begin{scriptsize}
+\begin{verbatim}
+cat ~/.local/state/shiva-netlab/\
+web-dashboard/access-token
+\end{verbatim}
+\end{scriptsize}
+
+\textbf{G. Shutdown:}
+
+\begin{scriptsize}
+\begin{verbatim}
+./web-dashboard/stop.sh
+./scripts/stop.sh
+\end{verbatim}
+\end{scriptsize}
+
+\textbf{H. Troubleshooting.} \texttt{BLOCKED} or Docker permission errors:
+add the user to \texttt{docker} and open a new session. ``Cannot start
+another lab in the same directory'': \texttt{start.sh} recovers a stale
+lock automatically. Port 8088 busy on Windows: forward local port 9088
+instead (\texttt{-L 9088:127.0.0.1:8088}). Link left degraded: use
+\emph{Reset Experiment} in the dashboard.

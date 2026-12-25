@@ -1,0 +1,20 @@
+graph "03-ip-addressing" {
+bgcolor="#0d1117" fontcolor="#e6edf3" fontname="DejaVu Sans" pad=0.4 labelloc=t fontsize=20  label="IP Addressing Plan (allocated automatically by netlab)"
+nodesep=2.2 ranksep=1.6
+node [fontname="DejaVu Sans" fontcolor="#e6edf3" style="filled,rounded" shape=box penwidth=2];
+edge [fontname="DejaVu Sans" fontcolor="#e6edf3" color="#8b949e" penwidth=2 fontsize=10 dir=none];
+r1 [label="R1\nFRRouting\nlo 10.0.0.1/32\nrouter-id 10.0.0.1" fillcolor="#1f6feb" color="#58a6ff" shape=box3d];
+r2 [label="R2\nFRRouting\nlo 10.0.0.2/32\nrouter-id 10.0.0.2" fillcolor="#1f6feb" color="#58a6ff" shape=box3d];
+r3 [label="R3\nFRRouting\nlo 10.0.0.3/32\nrouter-id 10.0.0.3" fillcolor="#1f6feb" color="#58a6ff" shape=box3d];
+pc1 [label="PC1\nLinux host\ngw 172.16.0.2" fillcolor="#238636" color="#3fb950"];
+pc2 [label="PC2\nLinux host\ngw 172.16.1.3" fillcolor="#238636" color="#3fb950"];
+{rank=min; r1}
+{rank=same; r2; r3}
+{rank=max; pc1; pc2}
+pc1 -- r2 [label="172.16.0.0/24" taillabel="eth1\n.4" headlabel="eth3\n.2" labeldistance=3.2 labelangle=35 fontcolor="#f0b429"];
+pc2 -- r3 [label="172.16.1.0/24" taillabel="eth1\n.5" headlabel="eth3\n.3" labeldistance=3.2 labelangle=35 fontcolor="#f0b429"];
+r1 -- r2 [label="10.1.0.0/30" taillabel="eth1\n.1" headlabel="eth1\n.2" labeldistance=3.2 labelangle=35 fontcolor="#f0b429"];
+r1 -- r3 [label="10.1.0.4/30" taillabel="eth2\n.5" headlabel="eth1\n.6" labeldistance=3.2 labelangle=35 fontcolor="#f0b429"];
+r2 -- r3 [label="10.1.0.8/30" taillabel="eth2\n.9" headlabel="eth2\n.10" labeldistance=3.2 labelangle=35 fontcolor="#f0b429"];
+
+}

@@ -1,0 +1,57 @@
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key
+*.crt
+id_*
+*access-token*
+credentials*
+known_hosts
+
+# Python and Node.js
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+*.tsbuildinfo
+
+# Lab runtime files (recreated by netlab and containerlab)
+netlab.lock*
+netlab.snapshot.*
+clab-*/
+.ansible/
+netlab-project/logs/*
+!netlab-project/logs/run-all-20261127-131850.status
+!netlab-project/logs/stale-lock-regression-20261128-101313.log
+netlab-project/configurations/generated/netlab-transformed-topology.yml
+
+# LaTeX build files
+*.aux
+*.blg
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+paper/LaTeX-Source/*.log
+paper/LaTeX-Source/*.pdf
+
+# Virtual machines, archives and system files
+*.vmdk
+*.vmx
+*.vmem
+*.iso
+*.ova
+*.zip
+*.bak
+*.tmp
+*~
+~$*
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

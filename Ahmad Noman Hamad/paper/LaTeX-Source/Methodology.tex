@@ -1,0 +1,171 @@
+\section{Experimental Methodology}
+\label{sec:4}
+
+\subsection{Environment}
+\label{sec:4a}
+Table~\ref{tab:env} lists the software versions recorded by
+\texttt{scripts/collect-results.sh} and re-checked on the running
+laboratory on 2026-12-09. All experiments ran inside one \myVM{} (7.2\,GiB
+RAM) on a single physical host; no physical network equipment was used.
+
+\begin{table}[htbp]
+\centering
+\caption{Software environment (verified on the live laboratory).}
+\label{tab:env}
+\scriptsize
+\begin{tabular}{ll}
+\toprule
+\textbf{Component} & \textbf{Version} \\
+\midrule
+Host OS (\myVM{}) & Ubuntu 26.04.1 LTS, kernel 7.0.0-44 \\
+netlab (\texttt{networklab}) & 26.10 (Python 3.14.4 venv) \\
+containerlab & 0.79.0 \\
+Docker client / server & 29.1.3 \\
+Router image & \texttt{quay.io/frrouting/frr:10.7.1} \\
+Host image & \texttt{python:3.13-alpine} \\
+Ansible & ansible-core 2.22.0 \\
+tcpdump & 4.99.6 \\
+Dashboard backend & FastAPI 0.165.0, uvicorn 0.54.0 \\
+Dashboard frontend & React 19, Vite 7, TypeScript 5.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Failure Modes}
+\label{sec:4b}
+Both failure modes act on the R2--R3 link (R2 \texttt{eth2}, R3
+\texttt{eth2}). They remove the same path, but they differ in what the router
+can see (Fig.~\ref{fig:modes}); the interface names are read from netlab's data model and
+the scripts refuse to touch a management interface.
+\begin{itemize}[leftmargin=0.9em]
+  \renewcommand\labelitemi{$\scriptstyle\bullet$}
+  \item \textbf{Physical failure} (\texttt{--mode link}):
+  \texttt{ip link set eth2 down} inside R2. Both ends of the virtual Ethernet
+  pair lose carrier, the kernel reports the interface down and \myFRR{}
+  removes the adjacency immediately.
+  \item \textbf{Silent failure} (\texttt{--mode silent}):
+  \texttt{tc qdisc add dev eth2 root netem loss 100\%} on both R2 and
+  R3~\cite{netemMan}. The interfaces stay administratively and operationally
+  up, so no event reaches \myOSPF{}; it must detect the failure through the
+  absence of Hello packets.
+\end{itemize}
+Comparing both modes on one link isolates the effect of detection: topology,
+costs, \mySPF{} settings and backup path are identical, and only the way in
+which \myOSPF{} learns about the failure changes.
+A cleanup trap restores the link (interface up, \texttt{netem} removed) even
+if the script is interrupted.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig-failure-modes.pdf}
+\caption{Physical versus silent failure of the R2--R3 link. The bars show the
+state of the interface, the \myOSPF{} adjacency, the next hop in R2's \myFIB{} and
+the user traffic over time (schematic, not to scale). In a silent failure the
+router keeps a stale route until the Dead timer expires. Median outages are the
+measured values of Table~\ref{tab:stats}.}
+\label{fig:modes}
+\end{figure*}
+
+\subsection{Procedure}
+\label{sec:4c}
+Each run of \texttt{scripts/failover.sh} executes the same five phases
+(Fig.~\ref{fig:phases}):
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+  \item \textbf{Verify.} Check that all adjacencies are FULL and record
+  ``before'' snapshots: routes and \myOSPF{} neighbours of all routers, the
+  \myFIB{} entry of R2 for the PC2 LAN, and \texttt{traceroute} in both directions.
+  \item \textbf{Baseline.} Start the monitors and an \myICMP{} probe from PC1
+  to PC2 with interval $\myDp{}=20$\,ms, and observe normal operation for 8\,s.
+  \item \textbf{Failure.} Inject the failure, wait until R2's route leaves
+  \texttt{eth2}, take ``during'' snapshots and hold the failure for the
+  configured duration (8.8--17.8\,s in the recorded runs).
+  \item \textbf{Restore.} Remove the failure, wait until the adjacency is FULL
+  and the route is back on \texttt{eth2}, and take ``after'' snapshots.
+  \item \textbf{Finish.} Let the probe finish (total 45--50\,s) and run the
+  analysis script.
+\end{enumerate}
+The optional \texttt{--capture} flag records \myOSPF{} and \myICMP{} packets on
+R1 and R2 with \texttt{tcpdump}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{Figures/fig-experiment-phases.pdf}
+\caption{Phases of one failure experiment. The probe and both monitors run
+continuously, so the periods before, during and after the failure are measured
+in the same way.}
+\label{fig:phases}
+\end{figure}
+
+\subsection{Metrics and Precision}
+\label{sec:4d}
+All timestamps come from the shared kernel clock of the \myVM{}, so
+container and host events are directly comparable.
+\begin{itemize}[leftmargin=0.9em]
+  \renewcommand\labelitemi{$\scriptstyle\bullet$}
+  \item \textbf{Packet loss} $\myNlost{}$: exact count of probes without a
+  reply within 1\,s.
+  \item \textbf{Traffic outage} $\myTout{}$: time between the first and the
+  last lost probe of the outage window plus one probe interval; resolution
+  $\pm\myDp{}=\pm20$\,ms.
+  \item \textbf{\myOSPF{} detection}: time from the logged failure event
+  until the number of FULL neighbours on R2 decreases (polled; the measured
+  polling period was 45--93\,ms per run).
+  \item \textbf{\myFIB{} failover / restore}: time from the logged failure
+  (restore) event until R2's kernel route to 172.16.1.0/24 changes, taken
+  from an event-driven \texttt{ip monitor route} stream.
+  \item \textbf{Adjacency restored}: time from restore until the FULL count
+  returns to its initial value (polled).
+  \item \textbf{\myRTT{}}: mean round-trip time per phase.
+\end{itemize}
+The failure and restore events are logged on the host immediately
+\emph{before} the \texttt{docker exec} that changes the link. The
+start-up latency of \texttt{docker exec} was measured over 10 runs as
+50--65\,ms (mean $\myDx{}\approx57$\,ms). All control-plane times are
+therefore upper bounds that include $\myDx{}$; the outage measured by the
+probe is independent of this offset.
+
+\subsection{OSPF Detection and Recovery Model}
+\label{sec:4e}
+The traffic outage is the sum of the stages between the fault and the
+installation of the new route:
+\begin{equation}
+  \myTout{}\approx\myTdet{}+\myTspf{}+\myTfib{},
+  \label{eq:0}
+\end{equation}
+where $\myTdet{}$ is the detection time, $\myTspf{}$ the \mySPF{} scheduling
+delay (10\,ms initial throttle) and $\myTfib{}$ the \myFIB{} update time.
+\myLSA{} flooding is not listed separately because R2 is directly attached
+to the failed link and can recompute its own routes immediately.
+
+\textbf{Physical failure.} $\myTdet{}$ is determined by the kernel's link-down
+notification rather than by timers, so $\myTout{}$ is expected to be in the
+order of tens of milliseconds.
+
+\textbf{Silent failure.} Detection depends on the Hello and Dead timers
+(Fig.~\ref{fig:dead}). For a silent failure at time $t_f$, the last Hello from the neighbour was
+received at some time $t_f-u$ with $0 \le u < \myTH{}$ (Hellos arrive every
+$\myTH{}$). The Dead timer, restarted at each Hello, expires at
+$t_f-u+\myTD{}$, so
+\begin{equation}
+  \myTD{}-\myTH{} < \myTdet{} \le \myTD{}
+  \quad\Rightarrow\quad 3\,\mathrm{s} < \myTdet{} \le 4\,\mathrm{s}.
+  \label{eq:1}
+\end{equation}
+The position of the fault between two Hellos is random, which explains why the
+outage of a silent failure varies from run to run within a window of one Hello
+interval.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{Figures/fig-dead-timer.pdf}
+\caption{Detection of a silent failure with $\myTH{}=1$\,s and
+$\myTD{}=4$\,s. The Dead timer restarts at the last received Hello, so
+detection occurs 3--4\,s after the fault (shaded window).}
+\label{fig:dead}
+\end{figure}
+
+\textbf{Recovery.} When the link is repaired, the routers must first exchange
+Hellos, then synchronise their link-state databases until the adjacency is
+FULL~\cite{RFC2328}. Only then does \mySPF{} select the direct route again.
+Traffic continues to use the valid path via R1 during this time, so recovery is
+expected to cause no additional outage.

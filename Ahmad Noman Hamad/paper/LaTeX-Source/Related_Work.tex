@@ -1,0 +1,109 @@
+\section{Background and Related Work}
+\label{sec:2}
+
+\subsection{OSPF Failure Detection and Convergence}
+\label{sec:2a}
+\myOSPF{} version~2~\cite{RFC2328} is a link-state interior gateway
+protocol. Routers discover neighbours with Hello packets sent every Hello
+interval $\myTH{}$ and declare a neighbour down if no Hello is received
+within the Dead interval $\myTD{}$. Each router originates a router-\myLSA{}
+describing its links and their costs; the \myLSA{}s are flooded and every
+router runs Dijkstra's \mySPF{} algorithm~\cite{Dijkstra1959} on the resulting database. The
+best routes are placed in the routing information base (\myRIB{}) and then
+installed in the kernel \myFIB{}, which is what actually forwards packets.
+Convergence after a failure therefore consists of (1)~failure detection,
+(2)~\myLSA{} origination and flooding, (3)~\mySPF{} computation and
+(4)~\myFIB{} update. Francois \emph{et al.}~\cite{Francois2005} showed
+that, with tuned timers, the last three components can be kept well below
+one second, so that detection becomes the dominant term.
+
+Basu and
+Riecke~\cite{Basu2001} and Shaikh and Greenberg~\cite{Shaikh2001} studied
+the stability and the measurable behaviour of \myOSPF{} when timers are
+reduced, and Iannaccone \emph{et al.}~\cite{Iannaccone2004} analysed the
+feasibility of IP-level restoration in a tier-1 backbone. Shaikh
+\emph{et al.}~\cite{Shaikh2002} later characterised \myOSPF{} behaviour in a
+large enterprise network. Goyal \emph{et al.}~\cite{Goyal2003} examined how far
+the Hello interval can be reduced: a shorter interval detects failures faster,
+but under congestion it increases the risk of false alarms. Their later
+survey~\cite{Goyal2012} reviews the techniques proposed to improve the
+convergence speed and scalability of \myOSPF{}. During convergence, routers may also
+hold temporarily inconsistent \myFIB{}s, which can create transient
+loops~\cite{Francois2007}.
+
+When the physical carrier is lost, the operating system reports the
+interface as down and the routing daemon reacts immediately. When the
+failure does not change the interface state, detection relies on Hello
+timers or on a dedicated liveness protocol such as Bidirectional Forwarding
+Detection (\myBFD{})~\cite{RFC5880,RFC5881}; RFC~9355 specifies a strict mode
+that couples \myOSPF{} adjacencies to \myBFD{}~\cite{RFC9355}. IP Fast
+Reroute (\myIPFRR{})~\cite{RFC5714} and Loop-Free Alternates~\cite{RFC5286}
+pre-compute backup next hops to reduce the loss that remains after
+detection. \myShiva{} does not implement these mechanisms; it measures the
+baseline behaviour against which they are usually motivated.
+
+\subsection{Network Emulation and Reproducibility}
+\label{sec:2b}
+Mininet~\cite{Lantz2010,mininetWeb} made it possible to run a realistic network on a
+single computer by using lightweight OS-level virtualisation, and Handigol
+\emph{et al.}~\cite{Handigol2012} argued that container-based emulation
+allows network experiments to be reproduced by others. Kathar\'{a}
+\cite{Bonofiglio2018} and the work of Kang and Tao~\cite{Kang2017} apply
+containers to the emulation of routing control planes, and
+CrystalNet~\cite{Liu2017} extends emulation to large production networks.
+Container images also fix the software environment of an experiment, which is a
+recognised aid to reproducible research~\cite{Boettiger2015}. In education,
+reproducing published results has been used successfully to teach
+networking~\cite{Yan2017}. GNS3~\cite{gns3Web}
+emulates vendor images through a graphical interface. Containerlab
+\cite{containerlab} describes the wiring of containerised network
+operating systems in a YAML file and deploys them with Docker
+\cite{dockerDocs}, while netlab~\cite{netlabDocs,netlabGit} adds a
+higher-level data model: from an abstract topology it allocates addresses,
+generates device configurations (including \myOSPF{}~\cite{netlabOSPF}),
+produces a containerlab topology and an Ansible inventory~\cite{ansibleDocs},
+deploys the lab and validates it. Silent failures can be emulated with the
+Linux \texttt{tc netem} queueing discipline~\cite{netemMan}, whose
+behaviour has been evaluated empirically~\cite{Jurgelionis2011}.
+
+\subsection{Network Automation and Infrastructure as Code}
+\label{sec:2c}
+Infrastructure as Code replaces manual configuration with version-controlled
+declarative or programmatic descriptions; a systematic mapping study
+identified it as an active but still young research
+area~\cite{Rahman2019}. AutoNetkit~\cite{Knight2012} showed early that device
+configurations for an emulated network can be generated from a high-level
+description. Software-defined networking~\cite{Kreutz2015,Kim2013} and
+configuration-analysis tools such as Batfish~\cite{Fogel2015} pursue
+related goals of programmability and verifiability. \myShiva{} applies the
+\myIaC{} principle to a teaching and experimentation laboratory.
+
+\begin{table}[htbp]
+\centering
+\caption{Feature comparison (based on each project's documentation).}
+\label{tab:compare}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccccc}
+\toprule
+ & \textbf{Mininet} & \textbf{GNS3} & \textbf{clab} & \textbf{netlab} & \textbf{\myShiva{}} \\
+\midrule
+Declarative topology file      & partial & no  & yes & yes & via netlab \\
+Automatic addressing + \myOSPF{} config & no & no & no & yes & via netlab \\
+Real routing daemon (\myFRR{}) & partial & yes & yes & yes & yes \\
+Built-in validation tests      & no  & no  & no  & yes & yes (+18) \\
+Timed failure experiments      & no  & no  & no  & no  & yes \\
+Live verified web view         & no  & GUI & no  & no  & yes \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\parbox{\columnwidth}{\scriptsize ``partial'' = possible with user
+scripting; ``no'' = not provided as a built-in feature according to the
+cited documentation. clab = containerlab.}
+\end{table}
+
+Table~\ref{tab:compare} summarises the positioning. The building blocks
+already exist; what is missing in a student laboratory is their integration
+with a repeatable, timestamped failure experiment and with a view that
+proves that the observed state is real.

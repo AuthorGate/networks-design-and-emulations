@@ -1,0 +1,8 @@
+== r2
+ Initial SPF scheduling delay 10 millisec(s)
+ LSA minimum interval 100 msecs
+ LSA minimum arrival 100 msecs
+== r3
+ Initial SPF scheduling delay 10 millisec(s)
+ LSA minimum interval 100 msecs
+ LSA minimum arrival 100 msecs

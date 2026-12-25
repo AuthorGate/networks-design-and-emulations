@@ -1,0 +1,91 @@
+\section{Introduction}
+\label{sec:1}
+Enterprise, campus, data-center and service-provider networks are expected to
+deliver services continuously, yet individual links and interfaces fail
+routinely. Measurements in an operational IP backbone showed that link
+failures are part of normal operation rather than rare exceptions and that
+many of them are short-lived~\cite{Markopoulou2008}; a large study of data
+centers likewise reported that failures of network elements are frequent and
+that redundancy is not always effective in masking
+them~\cite{Gill2011}. A multi-year analysis of a regional network reached a
+similar conclusion from router configurations, system logs and operator
+e-mails~\cite{Turner2010}. When a link fails, traffic that was using it is lost
+until the routing protocol detects the failure, recomputes the shortest
+paths and installs new forwarding entries. The duration of this interval
+determines whether users notice the failure.
+
+\subsection{Real-World Problem}
+\label{sec:1a}
+Five related problems motivate this work.
+\begin{itemize}[leftmargin=0.9em]
+  \renewcommand\labelitemi{$\scriptstyle\bullet$}
+  \item \textbf{Service interruption and single points of failure.} A network
+  without an alternative path cannot recover from a link failure at all; a
+  redundant network recovers only after convergence.
+  \item \textbf{Delayed failure detection.} If a failure does not change the
+  interface state (for example, a faulty intermediate device or a
+  unidirectional fault), a link-state protocol such as \myOSPF{} detects it
+  only when its Dead interval expires~\cite{RFC2328}. During this time
+  packets are silently discarded. The same pattern is known in cloud systems
+  as \emph{gray failure}: a component looks healthy to its monitor while its
+  users already experience the fault~\cite{Huang2017}.
+  \item \textbf{Packet loss during convergence.} Even after detection, the
+  link-state database must be updated, the \mySPF{} computation must run and
+  the forwarding information base (\myFIB{}) must be
+  updated~\cite{Francois2005}.
+  \item \textbf{Manual configuration complexity.} Building even a small
+  routed laboratory by hand requires consistent addressing, interface
+  wiring and routing configuration on every device; mistakes are common and
+  difficult to audit.
+  \item \textbf{Poor reproducibility and visibility.} Failure experiments are
+  often performed once, by hand, without timestamps, which makes them hard to
+  repeat, measure or explain to others~\cite{Handigol2012}.
+\end{itemize}
+
+\subsection{Objectives and Research Questions}
+\label{sec:1b}
+The objective of this project is to build and evaluate a framework that
+(i)~provisions a redundant routed network entirely from a declarative
+specification, (ii)~injects controlled failures, (iii)~measures their effect
+with explicit precision bounds and (iv)~presents the observed behaviour in a
+form that students and engineers can inspect and repeat. The work addresses
+three research questions:
+\begin{itemize}[leftmargin=0.9em]
+  \renewcommand\labelitemi{$\scriptstyle\bullet$}
+  \item \textbf{RQ1:} Can a complete, redundant \myOSPF{} laboratory be
+  generated, deployed and validated from a single \myIaC{} file using
+  established open-source tools?
+  \item \textbf{RQ2:} How large is the traffic outage after a physical link
+  failure compared with a silent failure of the same link, and how do the
+  measured values relate to the configured \myOSPF{} timers?
+  \item \textbf{RQ3:} Can the control-plane and data-plane events of a
+  failure be observed live and verified against the real laboratory rather
+  than against a simulation?
+\end{itemize}
+
+\subsection{Contributions}
+\label{sec:1c}
+\myOSPF{}, netlab, containerlab, Docker and \myFRR{} are existing,
+independently developed technologies and are not contributions of this
+work. The original engineering contributions are:
+\begin{itemize}[leftmargin=0.9em]
+  \renewcommand\labelitemi{$\scriptstyle\bullet$}
+  \item an end-to-end automation layer (lifecycle, validation, failure,
+  capture, evidence-collection and packaging scripts) built on top of netlab;
+  \item a repeatable failure-injection procedure that compares physical and
+  silent failures of the same link with a 20\,ms \myICMP{} probe, polled and
+  event-driven \myFIB{} monitoring, and documented measurement precision;
+  \item an authenticated web dashboard that visualises the live topology,
+  injects failures through allowlisted operations and only reports a path
+  after it has been confirmed by router \myFIB{}s and \texttt{traceroute};
+  \item a dataset of \nRuns{} recorded failure experiments with raw probes,
+  routing snapshots and packet captures.
+\end{itemize}
+Table~\ref{tab:contrib} in Sect.~\ref{sec:6d} separates these additions from the
+functions that the existing tools already provide.
+
+Sect.~\ref{sec:2} reviews background and related work. Sect.~\ref{sec:3}
+describes the framework, Sect.~\ref{sec:4} the experimental methodology and
+Sect.~\ref{sec:5} the results. Sect.~\ref{sec:6} discusses security,
+reproducibility, applications and limitations, and Sect.~\ref{sec:7}
+concludes. Appendix~\ref{app:repro} lists the reproduction commands.

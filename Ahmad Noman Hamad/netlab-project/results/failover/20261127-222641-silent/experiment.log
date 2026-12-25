@@ -1,0 +1,41 @@
+
+[1m[36m== Phase 1 - normal operation (before failure) ==[0m
+[34m[ INFO ][0m before snapshot: r2 -> 172.16.1.0/24 via 10.1.0.10 dev eth2
+[34m[ INFO ][0m before traceroute pc1->pc2: 172.16.0.2 10.1.0.10 172.16.1.5 
+[34m[ INFO ][0m event: probe_start
+
+[1m[36m== Phase 2 - failing the R2-R3 link (silent) ==[0m
+[34m[ INFO ][0m event: link_down
+[34m[ INFO ][0m event: route_alternate_seen_by_script
+[34m[ INFO ][0m during snapshot: r2 -> 172.16.1.0/24 via 10.1.0.1 dev eth1
+[34m[ INFO ][0m during traceroute pc1->pc2: 172.16.0.2 10.1.0.1 10.1.0.6 172.16.1.5 
+
+[1m[36m== Phase 3 - restoring the link ==[0m
+[34m[ INFO ][0m event: link_up
+[34m[ INFO ][0m event: recovery_seen_by_script
+[34m[ INFO ][0m after snapshot: r2 -> 172.16.1.0/24 via 10.1.0.10 dev eth2
+[34m[ INFO ][0m after traceroute pc1->pc2: 172.16.0.2 10.1.0.10 172.16.1.5 
+[34m[ INFO ][0m Waiting for the probe to finish ...
+[34m[ INFO ][0m event: probe_end
+
+[1m[36m== Analysis ==[0m
+# Failover Experiment - Measured Results
+
+All values below are computed from timestamps recorded during the run.
+
+| Metric | Value | Precision |
+|---|---|---|
+| Probes sent / lost | 2500 / 182 (7.28%) | exact count |
+| Phase 'before': sent / lost / avg RTT | 398 / 0 / 0.157 ms | exact / exact / measured |
+| Phase 'during': sent / lost / avg RTT | 857 / 182 / 0.169 ms | exact / exact / measured |
+| Phase 'after': sent / lost / avg RTT | 1245 / 0 / 0.153 ms | exact / exact / measured |
+| Outage #1 (t+8.069 s) | 182 lost probes, ~3638.9 ms | +/- 20 ms (probe interval) |
+| Normal next-hop (r2 -> PC2 LAN) | via 10.1.0.10 dev eth2 | observed |
+| Failover next-hop (r2 -> PC2 LAN) | via 10.1.0.1 dev eth1 | observed |
+| OSPF neighbour loss detected after link down | 3734.1 ms | upper bound, +/- ~46 ms polling (estimate) |
+| Route switched to alternate path (convergence) | 3734.1 ms | upper bound, +/- ~46 ms polling (estimate) |
+| OSPF adjacency FULL again after link up | 580.1 ms | upper bound, +/- ~46 ms polling (estimate) |
+| Route restored to direct path after link up | 580.1 ms | upper bound, +/- ~46 ms polling (estimate) |
+| Kernel FIB: PC2 LAN via alternate path (ip monitor) | 3714.5 ms | event-driven, ~1-10 ms (docker exec stream latency) |
+| Kernel FIB: PC2 LAN back on direct link (ip monitor) | 572.5 ms | event-driven, ~1-10 ms (docker exec stream latency) |
+[32m[  OK  ][0m Experiment complete - results in results/failover/20261127-222641-silent

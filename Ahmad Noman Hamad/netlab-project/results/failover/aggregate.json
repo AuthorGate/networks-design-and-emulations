@@ -1,0 +1,168 @@
+{
+  "runs": [
+    {
+      "run": "20261127-130840-link",
+      "mode": "link",
+      "sent": 2500,
+      "lost": 1,
+      "loss_pct": 0.04,
+      "outage_ms": 20.0,
+      "failover_fib_ms": 123.8,
+      "restore_fib_ms": 5114.8,
+      "adj_full_ms_poll": 111.7
+    },
+    {
+      "run": "20261127-131024-link",
+      "mode": "link",
+      "sent": 2250,
+      "lost": 1,
+      "loss_pct": 0.044,
+      "outage_ms": 20.0,
+      "failover_fib_ms": 114.2,
+      "restore_fib_ms": 1108.4,
+      "adj_full_ms_poll": 1146.9
+    },
+    {
+      "run": "20261127-131128-link",
+      "mode": "link",
+      "sent": 2250,
+      "lost": 1,
+      "loss_pct": 0.044,
+      "outage_ms": 20.0,
+      "failover_fib_ms": 126.0,
+      "restore_fib_ms": 1100.6,
+      "adj_full_ms_poll": 1155.2
+    },
+    {
+      "run": "20261127-131218-link",
+      "mode": "link",
+      "sent": 2250,
+      "lost": 1,
+      "loss_pct": 0.044,
+      "outage_ms": 20.0,
+      "failover_fib_ms": 89.0,
+      "restore_fib_ms": 1093.2,
+      "adj_full_ms_poll": 1118.1
+    },
+    {
+      "run": "20261127-131308-link",
+      "mode": "link",
+      "sent": 2250,
+      "lost": 1,
+      "loss_pct": 0.044,
+      "outage_ms": 20.0,
+      "failover_fib_ms": 113.1,
+      "restore_fib_ms": 1110.5,
+      "adj_full_ms_poll": 1192.7
+    },
+    {
+      "run": "20261127-131415-silent",
+      "mode": "silent",
+      "sent": 2500,
+      "lost": 195,
+      "loss_pct": 7.8,
+      "outage_ms": 3899.5,
+      "failover_fib_ms": 3989.1,
+      "restore_fib_ms": 251.3,
+      "adj_full_ms_poll": 229.6
+    },
+    {
+      "run": "20261127-131659-link",
+      "mode": "link",
+      "sent": 2450,
+      "lost": 2,
+      "loss_pct": 0.082,
+      "outage_ms": 38.2,
+      "failover_fib_ms": 110.8,
+      "restore_fib_ms": 1139.3,
+      "adj_full_ms_poll": 1158.1
+    },
+    {
+      "run": "20261127-131917-link",
+      "mode": "link",
+      "sent": 2500,
+      "lost": 1,
+      "loss_pct": 0.04,
+      "outage_ms": 20.0,
+      "failover_fib_ms": 119.7,
+      "restore_fib_ms": 1103.9,
+      "adj_full_ms_poll": 1124.4
+    },
+    {
+      "run": "20261127-132012-silent",
+      "mode": "silent",
+      "sent": 2500,
+      "lost": 164,
+      "loss_pct": 6.56,
+      "outage_ms": 3280.1,
+      "failover_fib_ms": 3376.9,
+      "restore_fib_ms": 1084.0,
+      "adj_full_ms_poll": 1115.3
+    },
+    {
+      "run": "20261127-132349-silent",
+      "mode": "silent",
+      "sent": 2350,
+      "lost": 165,
+      "loss_pct": 7.021,
+      "outage_ms": 3302.5,
+      "failover_fib_ms": 3388.0,
+      "restore_fib_ms": 1015.2,
+      "adj_full_ms_poll": 963.7
+    }
+  ],
+  "aggregate": {
+    "link": {
+      "lost": {
+        "n": 7,
+        "min": 1,
+        "median": 1,
+        "max": 2
+      },
+      "outage_ms": {
+        "n": 7,
+        "min": 20.0,
+        "median": 20.0,
+        "max": 38.2
+      },
+      "failover_fib_ms": {
+        "n": 7,
+        "min": 89.0,
+        "median": 114.2,
+        "max": 126.0
+      },
+      "restore_fib_ms": {
+        "n": 7,
+        "min": 1093.2,
+        "median": 1108.4,
+        "max": 5114.8
+      }
+    },
+    "silent": {
+      "lost": {
+        "n": 3,
+        "min": 164,
+        "median": 165,
+        "max": 195
+      },
+      "outage_ms": {
+        "n": 3,
+        "min": 3280.1,
+        "median": 3302.5,
+        "max": 3899.5
+      },
+      "failover_fib_ms": {
+        "n": 3,
+        "min": 3376.9,
+        "median": 3388.0,
+        "max": 3989.1
+      },
+      "restore_fib_ms": {
+        "n": 3,
+        "min": 251.3,
+        "median": 1015.2,
+        "max": 1084.0
+      }
+    }
+  }
+}

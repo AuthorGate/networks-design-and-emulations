@@ -1,0 +1,10 @@
+PING 172.16.1.5 (172.16.1.5): 56 data bytes
+64 bytes from 172.16.1.5: seq=0 ttl=62 time=0.268 ms
+64 bytes from 172.16.1.5: seq=1 ttl=62 time=0.060 ms
+64 bytes from 172.16.1.5: seq=2 ttl=62 time=0.071 ms
+64 bytes from 172.16.1.5: seq=3 ttl=62 time=0.055 ms
+64 bytes from 172.16.1.5: seq=4 ttl=62 time=0.062 ms
+
+--- 172.16.1.5 ping statistics ---
+5 packets transmitted, 5 packets received, 0% packet loss
+round-trip min/avg/max = 0.055/0.103/0.268 ms

@@ -1,0 +1,52 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[hd/.style={font=\footnotesize\bfseries,text=#1},st/.style={box=phys,text width=33mm,minimum height=8.6mm,inner sep=2pt}]
+\node[font=\normalsize\bfseries,anchor=west] at (0,8.55) {SH!VA: from one topology file to measured network recovery};
+\foreach \x/\w in {0/4.1,4.5/4.9,9.8/4.0,14.2/3.8} \draw[panel] (\x,2.15) rectangle ++(\w,6.0);
+\node[hd=phys] at (2.05,7.8) {1\enspace Automate}; \node[hd=prim] at (6.95,7.8) {2\enspace Redundant network};
+\node[hd=fail] at (11.8,7.8) {3\enspace Inject failure}; \node[hd=back] at (16.1,7.8) {4\enspace Measure};
+% 1
+\node[st] (a) at (2.05,6.95) {\textbf{topology.yml}\\one declarative file};
+\node[st] (b) at (2.05,5.65) {\textbf{netlab}\\addresses and OSPF configs};
+\node[st] (c) at (2.05,4.35) {\textbf{containerlab + Docker}\\FRR routers, Linux hosts};
+\node[st] (d) at (2.05,3.05) {\textbf{Automatic validation}\\18/18 and 5/5 tests passed};
+\draw[ar] (a)--(b); \draw[ar] (b)--(c); \draw[ar] (c)--(d);
+% 2
+\node[rtr] (r1) at (6.95,6.75) {R1}; \node[rtr] (r2) at (5.45,4.95) {R2}; \node[rtr] (r3) at (8.45,4.95) {R3};
+\node[host] (p1) at (5.45,3.55) {PC1}; \node[host] (p2) at (8.45,3.55) {PC2};
+\draw[back,dashed,line width=1.5pt] (r2)--(r1)--(r3); \draw[prim,line width=2.2pt] (p1)--(r2)--(r3)--(p2);
+\node[font=\scriptsize,align=center] at (6.95,5.45) {link under\\test};
+\draw[prim,line width=2.2pt] (4.8,2.8)--++(.5,0) node[right,font=\scriptsize,text=ink]{primary (cost 20)};
+\draw[back,dashed,line width=1.5pt] (4.8,2.45)--++(.5,0) node[right,font=\scriptsize,text=ink]{backup via R1 (cost 30)};
+% 3
+\draw[phys,fill=white,rounded corners=2pt,line width=.8pt] (10,5.1) rectangle (13.6,7.45);
+\node[font=\scriptsize\bfseries] at (11.8,7.2) {Physical};
+\node[rtr,minimum size=6.5mm] (x) at (10.55,6.5) {R2}; \node[rtr,minimum size=6.5mm] (y) at (13.05,6.5) {R3};
+\draw[prim,line width=1.6pt] (x)--(11.5,6.5) (12.1,6.5)--(y); \draw[fail,line width=1.5pt] (11.63,6.33)--(11.97,6.67) (11.63,6.67)--(11.97,6.33);
+\node[font=\scriptsize,align=center] at (11.8,5.6) {carrier lost: OSPF is\\notified immediately};
+\draw[sil,fill=white,rounded corners=2pt,line width=.8pt] (10,2.4) rectangle (13.6,4.8);
+\node[font=\scriptsize\bfseries] at (11.8,4.55) {Silent};
+\node[rtr,minimum size=6.5mm] (x) at (10.55,3.85) {R2}; \node[rtr,minimum size=6.5mm] (y) at (13.05,3.85) {R3};
+\draw[prim,line width=1.6pt] (x)--(y); \node[fill=white,draw=sil,rounded corners=1pt,font=\scriptsize,inner sep=1.5pt] at (11.8,3.85) {100\,\% loss};
+\node[font=\scriptsize,align=center] at (11.8,2.92) {link stays up: OSPF waits\\for the 4\,s Dead timer};
+% 4
+\node[font=\scriptsize] at (16.1,7.3) {median traffic outage};
+\node[font=\Large\bfseries] at (16.1,6.6) {20\,ms}; \node[font=\scriptsize,align=center] at (16.1,6.05) {physical failure (\textit{n}\,=\,12)};
+\fill[phys] (14.6,5.6) rectangle (14.617,5.78);
+\node[font=\Large\bfseries] at (16.1,4.7) {3502.8\,ms}; \node[font=\scriptsize] at (16.1,4.15) {silent failure (\textit{n}\,=\,5)};
+\fill[sil] (14.6,3.7) rectangle (17.6,3.88);
+\node[font=\scriptsize,text=mut,align=center] at (16.1,2.85) {linear scale:\\about 175 times longer};
+\foreach \x in {4.1,9.4,13.8} \draw[-{Latex[length=2.4mm]},line width=1.4pt,mut] (\x+.02,5.2)--(\x+.39,5.2);
+% recovery strip
+\draw[panel] (0,0) rectangle (18,1.85);
+\node[hd=ink,align=left,anchor=west] at (.2,.92) {5\enspace Recover\\\scriptsize\mdseries and verify};
+\tikzset{rs/.style={box=#1,text width=26.5mm,minimum height=11.5mm,inner sep=2pt}}
+\node[rs=sil] (s1) at (4.15,.92) {\textbf{Detect}\\link-down event\\or Dead timer};
+\node[rs=back] (s2) at (7.65,.92) {\textbf{Reroute}\\LSA, SPF, FIB:\\traffic via R1};
+\node[rs=phys] (s3) at (11.15,.92) {\textbf{Restore link}\\adjacency returns\\to FULL};
+\node[rs=prim] (s4) at (15.45,.92) {\textbf{Primary path back}\\confirmed by FIB\\and traceroute};
+\tikzset{every node/.style={}}
+\draw[ar] (s1)--(s2); \draw[ar] (s2)--(s3); \draw[ar] (s3)--(s4);
+\end{tikzpicture}
+\end{document}

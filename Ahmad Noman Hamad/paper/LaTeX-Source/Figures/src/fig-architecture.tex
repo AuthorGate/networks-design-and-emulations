@@ -1,0 +1,29 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{figstyle}
+\begin{document}
+\begin{tikzpicture}[b/.style={box=#1,text width=27mm,minimum height=12.5mm},lane/.style={font=\scriptsize\bfseries,text=#1,rotate=90,align=center}]
+\foreach \y/\h in {0/1.95,-2.35/1.95,-4.7/1.95} \draw[panel] (-2.35,\y-.98) rectangle (15.6,\y+.98);
+\node[lane=phys] at (-2.0,0) {Provisioning}; \node[lane=sil!85!black] at (-2.0,-2.35) {Experiment}; \node[lane=prim] at (-2.0,-4.7) {Observation};
+\node[b=phys] (a) at (0,0) {\textbf{topology.yml}\\single declarative\\source of truth};
+\node[b=phys] (b) at (3.6,0) {\textbf{netlab 26.10}\\addressing, OSPF\\model, templates};
+\node[b=phys] (c) at (7.2,0) {\textbf{Generated files}\\clab.yml, node\_files,\\hosts.yml};
+\node[b=phys] (d) at (10.8,0) {\textbf{containerlab 0.79}\\Docker 29.1.3,\\veth links};
+\node[b=phys] (e) at (14.05,0) {\textbf{Live network}\\R1--R3: FRR 10.7.1\\PC1, PC2: Alpine};
+\node[b=sil] (v) at (14.05,-2.35) {\textbf{Validation}\\test.sh: 18 checks\\netlab validate: 5};
+\node[b=sil] (f) at (10.8,-2.35) {\textbf{failover.sh}\\physical or silent\\fault on R2--R3};
+\node[b=sil] (m) at (7.2,-2.35) {\textbf{Measurement}\\20\,ms ICMP probe,\\FIB and OSPF monitors};
+\node[b=sil] (r) at (3.6,-2.35) {\textbf{Raw evidence}\\CSV, JSON, PCAP,\\routing snapshots};
+\node[b=sil] (s) at (0,-2.35) {\textbf{Analysis}\\outage, detection,\\failover, recovery};
+\node[b=prim] (w) at (0,-4.7) {\textbf{Windows browser}\\SSH tunnel to\\127.0.0.1:8088};
+\node[b=prim] (u) at (4.9,-4.7) {\textbf{React web UI}\\topology, controls,\\evidence viewer};
+\node[b=prim] (p) at (9.8,-4.7) {\textbf{FastAPI backend}\\token authentication,\\allowlisted operations};
+\draw[ar] (a)--(b); \draw[ar] (b)--(c); \draw[ar] (c)--(d); \draw[ar] (d)--(e); \draw[ar] (e)--(v);
+\draw[ar] (v)--(f); \draw[ar] (f)--(m); \draw[ar] (m)--(r); \draw[ar] (r)--(s);
+\draw[ar,<->,>={Latex[length=1.8mm]}] (w)--(u); \draw[ar,<->,>={Latex[length=1.8mm]}] (u)--(p);
+\draw[ar,dashed] (r.south)--++(0,-.42)-|(p.110) ;
+\node[font=\tiny,text=mut,fill=white,inner sep=1pt] at (6.4,-3.53) {recorded runs};
+\draw[ar,dashed,<->,>={Latex[length=1.8mm]}] (p.east)--(15.95,-4.7)|-(e.east);
+\node[font=\tiny,text=mut,fill=pan,inner sep=1pt,align=center] at (13.5,-4.7) {\texttt{docker exec}, \texttt{vtysh show}\\(live state every 2\,s)};
+\foreach \n/\i in {a/1,b/2,c/3,d/4,e/5,v/6,f/7,m/8,r/9,s/10} \node[num] at (\n.north west) {\i};
+\end{tikzpicture}
+\end{document}

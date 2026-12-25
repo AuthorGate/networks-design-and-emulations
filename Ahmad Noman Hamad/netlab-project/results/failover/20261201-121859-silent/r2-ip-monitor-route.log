@@ -1,0 +1,8 @@
+1796127552.074789755,10.0.0.3 nhid 34 via 10.1.0.1 dev eth1 proto ospf metric 20 
+1796127552.081873187,10.1.0.4/30 nhid 34 via 10.1.0.1 dev eth1 proto ospf metric 20 
+1796127552.085743368,172.16.1.0/24 nhid 34 via 10.1.0.1 dev eth1 proto ospf metric 20 
+1796127567.087137844,10.0.0.3 nhid 35 via 10.1.0.10 dev eth2 proto ospf metric 20 
+1796127567.092450723,10.1.0.4/30 nhid 36 proto ospf metric 20 
+1796127567.096735426,	nexthop via 10.1.0.1 dev eth1 weight 1 
+1796127567.100341586,	nexthop via 10.1.0.10 dev eth2 weight 1 
+1796127567.104541843,172.16.1.0/24 nhid 35 via 10.1.0.10 dev eth2 proto ospf metric 20 

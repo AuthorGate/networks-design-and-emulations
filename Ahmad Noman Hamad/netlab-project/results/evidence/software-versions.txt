@@ -1,0 +1,10 @@
+# Collected 2026-11-28T10:21:11+00:00 by scripts/collect-results.sh
+OS: Ubuntu 26.04.1 LTS   Kernel: 7.0.0-44-generic   Arch: x86_64
+netlab: netlab version 26.10
+ansible: ansible [core 2.22.0]
+python (venv): Python 3.14.4
+containerlab: 0.79.0
+docker client: Docker version 29.1.3, build 29.1.3-0ubuntu4.1
+docker server: 29.1.3
+tcpdump: tcpdump version 4.99.6
+graphviz: dot - graphviz version 14.1.2 (0)

@@ -1,0 +1,14 @@
+digraph conv { bgcolor="#0d1117" fontcolor="#e6edf3" fontname="DejaVu Sans" pad=0.4 labelloc=t fontsize=20  label="OSPF Failure Detection and Convergence"
+rankdir=TB; node [fontname="DejaVu Sans" fontcolor="#e6edf3" style="filled,rounded" shape=box penwidth=2 fillcolor="#161b22" color="#58a6ff"];
+edge [color="#f0b429" penwidth=2 fontcolor="#e6edf3" fontname="DejaVu Sans" fontsize=10];
+f [label="R2-R3 link fails" fillcolor="#da3633"];
+d1 [label="Carrier loss (ip link down)\ninterface-down event: immediate"];
+d2 [label="Silent loss (tc netem 100%)\nno Hellos for dead-interval = 4 s"];
+nd [label="Neighbour R2<->R3 removed\n(Full -> Down)"];
+lsa [label="R2 and R3 originate new Router-LSAs\nflooded via R1 (LS-Update / LS-Ack)"];
+spf [label="SPF recalculation\n(throttle spf 10 ms initial)"];
+rib [label="RIB/FIB update: PC2 LAN via R1\n(R2 -> R1 -> R3)"];
+ok [label="Traffic restored on alternate path" fillcolor="#238636"];
+rec [label="Link restored: Hello -> 2-Way -> ExStart\n-> Exchange -> Loading -> Full\nSPF picks direct path again" fillcolor="#1f6feb"];
+f -> d1; f -> d2; d1 -> nd; d2 -> nd; nd -> lsa -> spf -> rib -> ok -> rec;
+}

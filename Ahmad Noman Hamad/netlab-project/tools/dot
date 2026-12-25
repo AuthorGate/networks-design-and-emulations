@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Sh!Va Network Automation Lab - Ahmad Noman Hamad
+# Network and Information Security, An-Najah National University - Supervisor: Dr. Jehad Hamamreh
+# Wrapper for a user-local Graphviz (extracted from Ubuntu .deb packages with
+# dpkg -x, because system-wide installation needs sudo). Uses system dot if present.
+if command -v /usr/bin/dot >/dev/null 2>&1; then exec /usr/bin/dot "$@"; fi
+G="${SHIVA_GV:-$HOME/.local/gv}"
+export LD_LIBRARY_PATH="$G/usr/lib/x86_64-linux-gnu:$G/usr/lib/x86_64-linux-gnu/graphviz${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export GVBINDIR="$G/usr/lib/x86_64-linux-gnu/graphviz"
+export FONTCONFIG_FILE="$G/shiva-fonts.conf"
+export FONTCONFIG_PATH="$G/etc/fonts"
+exec "$G/usr/bin/dot" "$@"

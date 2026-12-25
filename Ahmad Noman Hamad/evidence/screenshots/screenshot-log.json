@@ -1,0 +1,82 @@
+[
+ {
+  "file": "01-login-token-dialog.png",
+  "time": "2026-12-09 14:02:53",
+  "description": "Sign-in dialog of the Sh!Va Interactive Network Dashboard (token field empty)"
+ },
+ {
+  "file": "02-live-dashboard-normal.png",
+  "time": "2026-12-09 14:02:55",
+  "description": "Live Mode, Connected, lab RUNNING (5/5), primary path PC1>R2>R3>PC2 confirmed by router FIBs + traceroute"
+ },
+ {
+  "file": "02b-live-dashboard-normal-full.png",
+  "time": "2026-12-09 14:02:55",
+  "description": "Live dashboard, full page (metrics, events, controls)"
+ },
+ {
+  "file": "03-r2-inspector-ospf-neighbors.png",
+  "time": "2026-12-09 14:02:57",
+  "description": "R2 inspector: live interfaces, OSPF neighbours (Full/-), routing table"
+ },
+ {
+  "file": "03b-r2-inspector-running-config.png",
+  "time": "2026-12-09 14:02:57",
+  "description": "R2 inspector: running FRR configuration (secrets redacted by backend)"
+ },
+ {
+  "file": "04-presentation-continuous-ping-primary.png",
+  "time": "2026-12-09 14:03:04",
+  "description": "Presentation Mode: continuous ping PC1>PC2 over the primary path R2-R3"
+ },
+ {
+  "file": "05-physical-failure-alternate-path.png",
+  "time": "2026-12-09 14:03:08",
+  "description": "Physical failure: R2-R3 link DOWN, traffic rerouted PC1>R2>R1>R3>PC2"
+ },
+ {
+  "file": "06-link-restored-primary-path.png",
+  "time": "2026-12-09 14:03:12",
+  "description": "Link restored: backend verified OSPF FULL and FIB back on R2 eth2; primary path again"
+ },
+ {
+  "file": "07-silent-failure-in-progress.png",
+  "time": "2026-12-09 14:03:14",
+  "description": "Silent failure ~2 s after cut: link stays UP (amber), traffic lost while OSPF waits for the Dead timer"
+ },
+ {
+  "file": "08-silent-failure-rerouted.png",
+  "time": "2026-12-09 14:03:17",
+  "description": "Silent failure after Dead-interval expiry: traffic rerouted via R1"
+ },
+ {
+  "file": "09-silent-restored.png",
+  "time": "2026-12-09 14:03:21",
+  "description": "After restoring the silent failure: primary path verified again"
+ },
+ {
+  "file": "10-live-measurements-after-experiments.png",
+  "time": "2026-12-09 14:03:24",
+  "description": "Dashboard after the live cuts: measured statistics and event log"
+ },
+ {
+  "file": "11-results-evidence-runs.png",
+  "time": "2026-12-09 14:03:27",
+  "description": "Results & Evidence: recorded failover runs"
+ },
+ {
+  "file": "12-results-silent-run-222641.png",
+  "time": "2026-12-09 14:03:30",
+  "description": "Results & Evidence: silent run 20261127-222641 (3638.9 ms outage)"
+ },
+ {
+  "file": "13-results-qa.png",
+  "time": "2026-12-09 14:03:32",
+  "description": "Results & Evidence: QA checklist"
+ },
+ {
+  "file": "14-final-state-normal.png",
+  "time": "2026-12-09 14:03:34",
+  "description": "Final state: normal operation restored (primary path)"
+ }
+]

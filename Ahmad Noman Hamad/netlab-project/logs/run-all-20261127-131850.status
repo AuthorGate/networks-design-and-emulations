@@ -1,0 +1,10 @@
+2026-11-27 13:18:50	start lab	PASS	/home/shiva/Ahmad-Netlab-Project/scripts/start.sh
+2026-11-27 13:19:16	validation tests	PASS	/home/shiva/Ahmad-Netlab-Project/scripts/test.sh
+2026-11-27 13:20:11	failover link mode	PASS	/home/shiva/Ahmad-Netlab-Project/scripts/failover.sh --mode link --capture
+2026-11-27 13:21:06	failover silent mode	PASS	/home/shiva/Ahmad-Netlab-Project/scripts/failover.sh --mode silent
+2026-11-27 13:21:27	packet capture	PASS	/home/shiva/Ahmad-Netlab-Project/scripts/capture.sh -d 20
+2026-11-27 13:21:48	controlled restart	PASS	/home/shiva/Ahmad-Netlab-Project/scripts/restart.sh
+2026-11-27 13:22:13	tests after restart	PASS	/home/shiva/Ahmad-Netlab-Project/scripts/test.sh
+2026-11-27 13:22:21	collect results	PASS	/home/shiva/Ahmad-Netlab-Project/scripts/collect-results.sh
+2026-11-27 13:22:23	diagrams	PASS	/home/shiva/Ahmad-Netlab-Project/scripts/generate-diagrams.sh
+2026-11-27 13:22:24	package	PASS	/home/shiva/Ahmad-Netlab-Project/scripts/package-project.sh

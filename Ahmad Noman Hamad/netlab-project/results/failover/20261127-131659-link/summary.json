@@ -1,0 +1,50 @@
+{
+  "probe_interval_ms": 20.0,
+  "poll_interval_ms_measured_avg": 81.6,
+  "packets_sent": 2450,
+  "packets_lost": 2,
+  "loss_percent_total": 0.082,
+  "phases": {
+    "before": {
+      "sent": 394,
+      "lost": 0,
+      "avg_rtt_ms": 0.263,
+      "max_rtt_ms": 2.79
+    },
+    "during": {
+      "sent": 649,
+      "lost": 2,
+      "avg_rtt_ms": 0.308,
+      "max_rtt_ms": 3.254
+    },
+    "after": {
+      "sent": 1407,
+      "lost": 0,
+      "avg_rtt_ms": 0.294,
+      "max_rtt_ms": 3.41
+    }
+  },
+  "outage_windows": [
+    {
+      "start_offset_s": 8.062,
+      "lost_probes": 2,
+      "duration_ms_estimate": 38.2
+    }
+  ],
+  "normal_nexthop_r2_to_pc2_lan": "via 10.1.0.10 dev eth2",
+  "failover_nexthop_r2_to_pc2_lan": "via 10.1.0.1 dev eth1",
+  "ospf_neighbor_loss_detected_ms_after_link_down": 133.1,
+  "route_switch_to_alternate_ms_after_link_down": 133.1,
+  "ospf_adjacency_restored_ms_after_link_up": 1158.1,
+  "route_restored_to_direct_ms_after_link_up": 1158.1,
+  "fib_switch_to_alternate_ms_after_link_down_ipmonitor": 110.8,
+  "fib_restored_to_direct_ms_after_link_up_ipmonitor": 1139.3,
+  "events_offset_s": {
+    "probe_start": 0.0,
+    "link_down": 8.01,
+    "route_alternate_seen_by_script": 8.127,
+    "link_up": 20.99,
+    "recovery_seen_by_script": 22.572,
+    "probe_end": 49.159
+  }
+}

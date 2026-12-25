@@ -1,0 +1,43 @@
+
+== Phase 1 - normal operation (before failure) ==
+[ INFO ] before snapshot: r2 -> 172.16.1.0/24 via 10.1.0.10 dev eth2
+[ INFO ] before traceroute pc1->pc2: 172.16.0.2 10.1.0.10 172.16.1.5 
+[ INFO ] Capturing OSPF+ICMP on r1/eth1, r1/eth2, r2/eth1
+[ INFO ] event: probe_start
+
+== Phase 2 - failing the R2-R3 link (link) ==
+[ INFO ] event: link_down
+[ INFO ] event: route_alternate_seen_by_script
+[ INFO ] during snapshot: r2 -> 172.16.1.0/24 via 10.1.0.1 dev eth1
+[ INFO ] during traceroute pc1->pc2: 172.16.0.2 10.1.0.1 10.1.0.6 172.16.1.5 
+
+== Phase 3 - restoring the link ==
+[ INFO ] event: link_up
+[ INFO ] event: recovery_seen_by_script
+[ INFO ] after snapshot: r2 -> 172.16.1.0/24 via 10.1.0.10 dev eth2
+[ INFO ] after traceroute pc1->pc2: 172.16.0.2 10.1.0.10 172.16.1.5 
+[ INFO ] Waiting for the probe to finish ...
+[ INFO ] event: probe_end
+
+== Analysis ==
+# Failover Experiment - Measured Results
+
+All values below are computed from timestamps recorded during the run.
+
+| Metric | Value | Precision |
+|---|---|---|
+| Probes sent / lost | 2500 / 1 (0.04%) | exact count |
+| Phase 'before': sent / lost / avg RTT | 395 / 0 / 0.285 ms | exact / exact / measured |
+| Phase 'during': sent / lost / avg RTT | 699 / 1 / 0.305 ms | exact / exact / measured |
+| Phase 'after': sent / lost / avg RTT | 1406 / 0 / 0.306 ms | exact / exact / measured |
+| Outage #1 (t+8.103 s) | 1 lost probes, ~20.0 ms | +/- 20 ms (probe interval) |
+| Normal next-hop (r2 -> PC2 LAN) | via 10.1.0.10 dev eth2 | observed |
+| Failover next-hop (r2 -> PC2 LAN) | via 10.1.0.1 dev eth1 | observed |
+| OSPF neighbour loss detected after link down | 178.9 ms | upper bound, +/- ~89 ms polling (estimate) |
+| Route switched to alternate path (convergence) | 178.9 ms | upper bound, +/- ~89 ms polling (estimate) |
+| OSPF adjacency FULL again after link up | 111.7 ms | upper bound, +/- ~89 ms polling (estimate) |
+| Route restored to direct path after link up | 5168.3 ms | upper bound, +/- ~89 ms polling (estimate) |
+[  OK  ] Experiment complete - results in results/failover/20261127-130840-link
+-rw-rw-r-- 1 shiva docker 206594 Nov 27 13:09 /home/shiva/Ahmad-Netlab-Project/captures/failover-20261127-130840-link-r1-eth1.pcap
+-rw-rw-r-- 1 shiva docker 206496 Nov 27 13:09 /home/shiva/Ahmad-Netlab-Project/captures/failover-20261127-130840-link-r1-eth2.pcap
+-rw-rw-r-- 1 shiva docker 206594 Nov 27 13:09 /home/shiva/Ahmad-Netlab-Project/captures/failover-20261127-130840-link-r2-eth1.pcap

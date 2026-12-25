@@ -1,0 +1,33 @@
+\begin{table*}[!t]
+\centering
+\caption{All recorded failure experiments (values from \texttt{results/failover/<run>/summary.json}; times in ms).}
+\label{tab:runs}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lcrrrrrrrrr}
+\toprule
+\textbf{Run (2026)} & \textbf{Mode} & \textbf{Sent} & \textbf{Lost} & \textbf{Loss \%} & \textbf{Outage} & \textbf{OSPF detect}$^{*}$ & \textbf{FIB failover}$^{*}$ & \textbf{Adj.\ restored}$^{*}$ & \textbf{FIB restore}$^{*}$ & \textbf{RTT before / during} \\
+\midrule
+20261127-130840-link & physical & 2500 & 1 & 0.040 & 20.0 & 178.9 & 123.8 & 111.7 & 5114.8 & 0.285 / 0.305 \\
+20261127-131024-link & physical & 2250 & 1 & 0.044 & 20.0 & 131.5 & 114.2 & 1146.9 & 1108.4 & 0.337 / 0.276 \\
+20261127-131128-link & physical & 2250 & 1 & 0.044 & 20.0 & 225.3 & 126.0 & 1155.2 & 1100.6 & 0.302 / 0.383 \\
+20261127-131218-link & physical & 2250 & 1 & 0.044 & 20.0 & 112.3 & 89.0 & 1118.1 & 1093.2 & 0.290 / 0.285 \\
+20261127-131308-link & physical & 2250 & 1 & 0.044 & 20.0 & 139.4 & 113.1 & 1192.7 & 1110.5 & 0.291 / 0.288 \\
+20261127-131415-silent & silent & 2500 & 195 & 7.800 & 3899.5 & 4009.7 & 3989.1 & 229.6 & 251.3 & 0.248 / 0.239 \\
+20261127-131659-link & physical & 2450 & 2 & 0.082 & 38.2 & 133.1 & 110.8 & 1158.1 & 1139.3 & 0.263 / 0.308 \\
+20261127-131917-link & physical & 2500 & 1 & 0.040 & 20.0 & 192.4 & 119.7 & 1124.4 & 1103.9 & 0.322 / 0.325 \\
+20261127-132012-silent & silent & 2500 & 164 & 6.560 & 3280.1 & 3371.4 & 3376.9 & 1115.3 & 1084.0 & 0.310 / 0.339 \\
+20261127-132349-silent & silent & 2350 & 165 & 7.021 & 3302.5 & 3393.7 & 3388.0 & 963.7 & 1015.2 & 0.356 / 0.344 \\
+20261127-222504-link & physical & 2500 & 1 & 0.040 & 20.0 & 53.5 & 74.3 & 1047.2 & 1069.4 & 0.162 / 0.163 \\
+20261127-222641-silent & silent & 2500 & 182 & 7.280 & 3638.9 & 3734.1 & 3714.5 & 580.1 & 572.5 & 0.157 / 0.169 \\
+20261128-110810-link & physical & 2500 & 1 & 0.040 & 20.0 & 107.3 & 68.8 & 1103.1 & 1076.9 & 0.172 / 0.165 \\
+20261128-112931-link & physical & 2500 & 1 & 0.040 & 20.0 & 166.0 & 127.4 & 1064.5 & 1080.2 & 0.244 / 0.250 \\
+20261128-151224-link & physical & 2500 & 1 & 0.040 & 20.0 & 70.9 & 78.1 & 1074.7 & 1081.5 & 0.260 / 0.282 \\
+20261201-121859-silent & silent & 2500 & 175 & 7.000 & 3502.8 & 3592.5 & 3582.4 & 1386.6 & 1377.2 & 0.236 / 0.249 \\
+20261201-121955-link & physical & 2500 & 2 & 0.080 & 37.1 & 70.7 & 72.4 & 1087.4 & 1084.3 & 0.197 / 0.267 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\parbox{\textwidth}{\scriptsize $^{*}$Upper bounds that include the 50--65\,ms \texttt{docker exec} start-up latency of the failure/restore command. Outage resolution $\pm$20\,ms (probe interval). In every run the PC1$\to$PC2 traceroute was 172.16.0.2 $\to$ 10.1.0.10 $\to$ 172.16.1.5 before the failure and 172.16.0.2 $\to$ 10.1.0.1 $\to$ 10.1.0.6 $\to$ 172.16.1.5 during it; R2\textquotesingle s next hop changed from 10.1.0.10 (eth2) to 10.1.0.1 (eth1).}
+\end{table*}

@@ -1,0 +1,180 @@
+{
+  "interfaces": [
+    {
+      "ipv4": "10.1.0.2/30",
+      "linkindex": 1,
+      "type": "p2p",
+      "name": "r2 -> r1",
+      "ifindex": 1,
+      "ifname": "eth1",
+      "mtu": 1500,
+      "neighbors": [
+        {
+          "ipv4": "10.1.0.1/30",
+          "ifname": "eth1",
+          "node": "r1"
+        }
+      ],
+      "ospf": {
+        "area": "0.0.0.0",
+        "timers": {
+          "hello": 1,
+          "dead": 4
+        },
+        "passive": false,
+        "network_type": "point-to-point"
+      }
+    },
+    {
+      "ipv4": "10.1.0.9/30",
+      "linkindex": 3,
+      "type": "p2p",
+      "name": "r2 -> r3",
+      "ifindex": 2,
+      "ifname": "eth2",
+      "mtu": 1500,
+      "neighbors": [
+        {
+          "ipv4": "10.1.0.10/30",
+          "ifname": "eth2",
+          "node": "r3"
+        }
+      ],
+      "ospf": {
+        "area": "0.0.0.0",
+        "timers": {
+          "hello": 1,
+          "dead": 4
+        },
+        "passive": false,
+        "network_type": "point-to-point"
+      }
+    },
+    {
+      "ipv4": "172.16.0.2/24",
+      "linkindex": 4,
+      "role": "stub",
+      "type": "lan",
+      "bridge": "shiva_4",
+      "name": "r2 -> pc1",
+      "ifindex": 3,
+      "ifname": "eth3",
+      "mtu": 1500,
+      "neighbors": [
+        {
+          "ipv4": "172.16.0.4/24",
+          "ifname": "eth1",
+          "node": "pc1"
+        }
+      ],
+      "ospf": {
+        "area": "0.0.0.0",
+        "timers": {
+          "hello": 1,
+          "dead": 4
+        },
+        "passive": true,
+        "network_type": "point-to-point"
+      }
+    }
+  ],
+  "module": [
+    "ospf"
+  ],
+  "clab": {
+    "kind": "linux",
+    "config_templates": [
+      {
+        "source": "initial",
+        "target": "/etc/config/01-initial.sh",
+        "mode": "sh"
+      },
+      {
+        "source": "ospf",
+        "target": "/etc/config/02-ospf.sh",
+        "mode": "sh"
+      },
+      {
+        "source": "daemons",
+        "target": "/etc/frr/daemons"
+      },
+      {
+        "source": "hosts",
+        "target": "/etc/hosts",
+        "mode": "shared"
+      }
+    ],
+    "exec": [
+      "sleep 1"
+    ],
+    "binds": [
+      {
+        "target": "/etc/config/01-initial.sh",
+        "source": "node_files/r2/initial"
+      },
+      {
+        "target": "/etc/config/02-ospf.sh",
+        "source": "node_files/r2/ospf"
+      },
+      {
+        "target": "/etc/frr/daemons",
+        "source": "node_files/r2/daemons"
+      },
+      {
+        "target": "/etc/hosts",
+        "source": "node_files/-shared-hosts",
+        "mode": "ro"
+      }
+    ]
+  },
+  "box": "quay.io/frrouting/frr:10.7.1",
+  "ospf": {
+    "area": "0.0.0.0",
+    "timers": {
+      "hello": 1,
+      "dead": 4
+    },
+    "router_id": "10.0.0.2",
+    "af": {
+      "ipv4": true
+    },
+    "areas": [
+      {
+        "area": "0.0.0.0",
+        "_area_int": 0,
+        "kind": "regular"
+      }
+    ]
+  },
+  "role": "router",
+  "mtu": 1500,
+  "af": {
+    "ipv4": true
+  },
+  "mgmt": {
+    "ifname": "eth0",
+    "mac": "ca:fe:00:02:00:00",
+    "ipv4": "192.168.121.102"
+  },
+  "hostname": "clab-shiva-r2",
+  "loopback": {
+    "type": "loopback",
+    "neighbors": [],
+    "virtual_interface": true,
+    "ifindex": 0,
+    "ifname": "lo",
+    "ipv4": "10.0.0.2/32",
+    "ospf": {
+      "area": "0.0.0.0",
+      "passive": false
+    }
+  },
+  "netlab_ansible_skip_module": [
+    "initial",
+    "ospf"
+  ],
+  "_node_config": {
+    "initial": "/etc/config/01-initial.sh:sh",
+    "ospf": "/etc/config/02-ospf.sh:sh"
+  }
+}

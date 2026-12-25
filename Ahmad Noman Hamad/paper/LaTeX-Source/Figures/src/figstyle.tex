@@ -1,0 +1,19 @@
+% Shared style of all SH!VA vector figures (one palette, one font).
+\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,decorations.pathreplacing}
+\definecolor{phys}{HTML}{0E7C9E}   % physical failure
+\definecolor{sil}{HTML}{D9822B}    % silent failure
+\definecolor{prim}{HTML}{2E7D4F}   % primary path / healthy
+\definecolor{back}{HTML}{6A4C93}   % backup path
+\definecolor{fail}{HTML}{B3261E}   % fault / loss
+\definecolor{ink}{HTML}{22303C}
+\definecolor{mut}{HTML}{5B6873}
+\definecolor{pan}{HTML}{F5F7F9}
+\definecolor{lin}{HTML}{C3CCD4}
+\tikzset{every picture/.style={color=ink,text=ink},
+ ar/.style={-{Latex[length=1.8mm]},line width=.7pt,draw=mut},
+ rtr/.style={circle,draw=phys,fill=phys!10,line width=.9pt,inner sep=0pt,minimum size=8mm,font=\scriptsize\bfseries},
+ host/.style={rectangle,rounded corners=1.5pt,draw=mut,fill=white,line width=.8pt,minimum width=9.5mm,minimum height=5.5mm,inner sep=1pt,font=\scriptsize\bfseries},
+ box/.style={draw=#1,fill=#1!8,rounded corners=2pt,line width=.7pt,align=center,inner sep=3pt,font=\scriptsize},
+ panel/.style={draw=lin,fill=pan,rounded corners=3pt,line width=.6pt},
+ num/.style={circle,fill=ink,text=white,inner sep=0pt,minimum size=4mm,font=\tiny\bfseries}}

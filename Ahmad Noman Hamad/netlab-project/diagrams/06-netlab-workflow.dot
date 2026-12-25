@@ -1,0 +1,12 @@
+digraph wf { bgcolor="#0d1117" fontcolor="#e6edf3" fontname="DejaVu Sans" pad=0.4 labelloc=t fontsize=20  label="netlab Automation Workflow"
+rankdir=LR; node [fontname="DejaVu Sans" fontcolor="#e6edf3" style="filled,rounded" shape=box penwidth=2 fillcolor="#161b22" color="#58a6ff"];
+edge [color="#f0b429" penwidth=2 fontcolor="#e6edf3" fontname="DejaVu Sans" fontsize=10];
+topo [label="topology.yml\n(nodes, links, modules:\nospf, validate tests)" fillcolor="#1f6feb"];
+create [label="netlab create\ntransform + validate\ndata model"];
+addr [label="IPAM: loopbacks,\nP2P /30, LAN /24"];
+files [label="clab.yml\nhosts.yml / ansible.cfg\nhost_vars / group_vars\nnode_files/*" shape=folder];
+deploy [label="netlab up\n-> containerlab deploy"];
+init [label="netlab initial\nFRR config: docker exec\nhost config scripts"];
+val [label="netlab validate\n+ scripts/test.sh" fillcolor="#238636"];
+topo -> create -> addr -> files -> deploy -> init -> val;
+}
